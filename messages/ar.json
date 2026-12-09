@@ -1,0 +1,332 @@
+{
+  "app": {
+    "name": "سجل العلاقات",
+    "tagline": "نظام إدارة علاقات شخصي",
+    "skipToContent": "الانتقال إلى المحتوى"
+  },
+  "nav": {
+    "dashboard": "لوحة التحكم",
+    "contacts": "جهات الاتصال",
+    "activities": "الأنشطة والملاحظات",
+    "tasks": "المهام والمتابعات",
+    "settings": "الإعدادات",
+    "menu": "القائمة",
+    "navigation": "التنقل الرئيسي"
+  },
+  "common": {
+    "save": "حفظ",
+    "saving": "جاري الحفظ...",
+    "cancel": "إلغاء",
+    "close": "إغلاق",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "deleting": "جاري الحذف...",
+    "archive": "أرشفة",
+    "archiving": "جاري الأرشفة...",
+    "restore": "استعادة",
+    "restoring": "جاري الاستعادة...",
+    "confirm": "تأكيد",
+    "view": "عرض",
+    "viewAll": "عرض الكل",
+    "viewDetails": "عرض التفاصيل",
+    "quickView": "معاينة سريعة",
+    "clearFilters": "مسح الفلاتر",
+    "search": "بحث",
+    "all": "الكل",
+    "none": "بدون",
+    "optional": "اختياري",
+    "required": "مطلوب",
+    "actions": "الإجراءات",
+    "createdAt": "تاريخ الإنشاء",
+    "updatedAt": "آخر تحديث",
+    "noResults": "لا توجد نتائج مطابقة",
+    "loading": "جاري التحميل...",
+    "errorUnexpected": "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.",
+    "previous": "السابق",
+    "next": "التالي",
+    "pageOf": "صفحة {page} من {total}",
+    "openMenu": "فتح القائمة",
+    "back": "رجوع",
+    "tryAgain": "إعادة المحاولة",
+    "notFoundTitle": "الصفحة غير موجودة",
+    "notFoundDescription": "تعذر العثور على الصفحة أو السجل المطلوب. ربما تم نقله أو أن الرابط غير صحيح.",
+    "backToDashboard": "العودة إلى لوحة التحكم"
+  },
+  "validation": {
+    "fullNameRequired": "الاسم الكامل مطلوب",
+    "fullNameTooShort": "يجب أن يكون الاسم الكامل حرفين على الأقل",
+    "fullNameTooLong": "الاسم الكامل طويل جداً",
+    "invalidEmail": "يرجى إدخال بريد إلكتروني صحيح",
+    "phoneTooLong": "رقم الهاتف طويل جداً",
+    "companyTooLong": "اسم الشركة طويل جداً",
+    "jobTitleTooLong": "المسمى الوظيفي طويل جداً",
+    "notesTooLong": "الملاحظات طويلة جداً",
+    "titleRequired": "العنوان مطلوب",
+    "titleTooShort": "يجب أن يكون العنوان حرفين على الأقل",
+    "titleTooLong": "العنوان طويل جداً",
+    "descriptionTooLong": "الوصف طويل جداً",
+    "contactRequired": "يرجى اختيار جهة اتصال",
+    "invalidDate": "يرجى إدخال تاريخ صحيح",
+    "invalidActivityType": "نوع النشاط غير صالح",
+    "invalidTaskStatus": "حالة المهمة غير صالحة",
+    "invalidTaskPriority": "أولوية المهمة غير صالحة"
+  },
+  "dashboard": {
+    "title": "لوحة التحكم",
+    "subtitle": "نظرة سريعة على جهات اتصالك وأنشطتك ومتابعاتك القادمة",
+    "quickActions": "إجراءات سريعة",
+    "addContact": "إضافة جهة اتصال",
+    "addTask": "إضافة مهمة",
+    "logActivity": "تسجيل نشاط",
+    "metrics": {
+      "activeContacts": "جهات الاتصال النشطة",
+      "totalActivities": "إجمالي الأنشطة",
+      "pendingTasks": "المهام قيد الانتظار",
+      "overdueTasks": "المهام المتأخرة",
+      "upcomingFollowUps": "المتابعات القادمة"
+    },
+    "sections": {
+      "overdueTasks": "المهام المتأخرة",
+      "upcomingTasks": "المهام القادمة",
+      "recentActivities": "أحدث الأنشطة",
+      "recentContacts": "أحدث جهات الاتصال"
+    },
+    "empty": {
+      "overdueTasks": "رائع! لا توجد مهام متأخرة حالياً.",
+      "upcomingTasks": "لا توجد متابعات قادمة خلال الأيام السبعة المقبلة.",
+      "recentActivities": "لم يتم تسجيل أي أنشطة بعد.",
+      "recentContacts": "لم تقم بإضافة أي جهات اتصال بعد."
+    }
+  },
+  "contacts": {
+    "title": "جهات الاتصال",
+    "subtitle": "إدارة علاقاتك ومعلومات العملاء في مكان واحد",
+    "addContact": "إضافة جهة اتصال",
+    "editContact": "تعديل جهة الاتصال",
+    "createDescription": "أدخل بيانات جهة الاتصال الجديدة لإضافتها إلى سجلك.",
+    "editDescription": "قم بتحديث معلومات جهة الاتصال وحفظ التغييرات.",
+    "searchPlaceholder": "ابحث بالاسم أو الهاتف أو البريد الإلكتروني...",
+    "filterByCompany": "تصفية حسب الشركة",
+    "allCompanies": "جميع الشركات",
+    "activeTab": "النشطة",
+    "archivedTab": "المؤرشفة",
+    "count": "{count, plural, =0 {لا توجد جهات اتصال} one {جهة اتصال واحدة} two {جهتا اتصال} few {# جهات اتصال} other {# جهة اتصال}}",
+    "fields": {
+      "fullName": "الاسم الكامل",
+      "fullNamePlaceholder": "مثال: أحمد المنصور",
+      "phone": "رقم الهاتف",
+      "phonePlaceholder": "مثال: +966 50 123 4567",
+      "email": "البريد الإلكتروني",
+      "emailPlaceholder": "name@example.com",
+      "company": "الشركة",
+      "companyPlaceholder": "مثال: شركة نور التقنية",
+      "jobTitle": "المسمى الوظيفي",
+      "jobTitlePlaceholder": "مثال: مدير المنتج",
+      "notes": "ملاحظات",
+      "notesPlaceholder": "أضف أي تفاصيل أو سياق مهم حول جهة الاتصال..."
+    },
+    "table": {
+      "contact": "جهة الاتصال",
+      "company": "الشركة",
+      "phone": "الهاتف",
+      "email": "البريد الإلكتروني",
+      "createdAt": "تاريخ الإضافة"
+    },
+    "details": {
+      "title": "ملف جهة الاتصال",
+      "contactInfo": "معلومات التواصل",
+      "notes": "الملاحظات",
+      "noNotes": "لا توجد ملاحظات مسجلة.",
+      "activities": "سجل الأنشطة",
+      "tasks": "المهام المرتبطة",
+      "archivedBanner": "جهة الاتصال هذه مؤرشفة حالياً. يمكنك استعادتها في أي وقت مع الاحتفاظ بجميع الأنشطة والمهام المرتبطة بها.",
+      "openFullProfile": "فتح الملف الكامل",
+      "logActivity": "تسجيل نشاط",
+      "addTask": "إضافة مهمة"
+    },
+    "archiveDialog": {
+      "title": "أرشفة جهة الاتصال؟",
+      "description": "سيتم إخفاء \"{name}\" من قائمة جهات الاتصال النشطة مع الاحتفاظ بجميع الأنشطة والمهام المرتبطة. يمكنك استعادتها لاحقاً في أي وقت.",
+      "confirm": "نعم، أرشفة"
+    },
+    "empty": {
+      "activeTitle": "لا توجد جهات اتصال بعد",
+      "activeDescription": "ابدأ بإضافة أول جهة اتصال لتنظيم علاقاتك ومتابعاتك.",
+      "archivedTitle": "لا توجد جهات اتصال مؤرشفة",
+      "archivedDescription": "جهات الاتصال التي تقوم بأرشفتها ستظهر هنا ويمكنك استعادتها لاحقاً.",
+      "filteredTitle": "لا توجد جهات اتصال مطابقة",
+      "filteredDescription": "جرّب تعديل كلمات البحث أو مسح الفلاتر."
+    },
+    "toast": {
+      "created": "تمت إضافة جهة الاتصال بنجاح",
+      "updated": "تم تحديث بيانات جهة الاتصال بنجاح",
+      "archived": "تمت أرشفة جهة الاتصال بنجاح",
+      "restored": "تمت استعادة جهة الاتصال بنجاح"
+    }
+  },
+  "activities": {
+    "title": "الأنشطة والملاحظات",
+    "subtitle": "توثيق جميع المكالمات والاجتماعات والرسائل والملاحظات زمنياً",
+    "logActivity": "تسجيل نشاط",
+    "editActivity": "تعديل النشاط",
+    "createDescription": "سجّل تفاعلاً جديداً واربطه بجهة الاتصال المناسبة.",
+    "editDescription": "قم بتحديث تفاصيل هذا النشاط.",
+    "filterByType": "تصفية حسب النوع",
+    "filterByContact": "تصفية حسب جهة الاتصال",
+    "allTypes": "جميع الأنواع",
+    "allContacts": "جميع جهات الاتصال",
+    "types": {
+      "CALL": "مكالمة",
+      "MEETING": "اجتماع",
+      "EMAIL": "بريد إلكتروني",
+      "NOTE": "ملاحظة",
+      "OTHER": "أخرى"
+    },
+    "fields": {
+      "contact": "جهة الاتصال",
+      "selectContact": "اختر جهة اتصال",
+      "type": "نوع النشاط",
+      "title": "العنوان",
+      "titlePlaceholder": "مثال: مكالمة متابعة حول العرض",
+      "description": "التفاصيل",
+      "descriptionPlaceholder": "اكتب ملخصاً لما تم مناقشته أو الاتفاق عليه...",
+      "occurredAt": "التاريخ والوقت"
+    },
+    "deleteDialog": {
+      "title": "حذف النشاط؟",
+      "description": "هل أنت متأكد من حذف \"{title}\"؟ لا يمكن التراجع عن هذا الإجراء.",
+      "confirm": "نعم، حذف"
+    },
+    "empty": {
+      "title": "لا توجد أنشطة مسجلة بعد",
+      "description": "ابدأ بتسجيل مكالماتك واجتماعاتك وملاحظاتك لبناء سجل زمني واضح.",
+      "filteredTitle": "لا توجد أنشطة مطابقة",
+      "filteredDescription": "جرّب تغيير نوع النشاط أو جهة الاتصال المحددة.",
+      "noContactsHint": "أضف جهة اتصال أولاً لتتمكن من تسجيل الأنشطة."
+    },
+    "toast": {
+      "created": "تم تسجيل النشاط بنجاح",
+      "updated": "تم تحديث النشاط بنجاح",
+      "deleted": "تم حذف النشاط بنجاح"
+    }
+  },
+  "tasks": {
+    "title": "المهام والمتابعات",
+    "subtitle": "تنظيم المتابعات اليومية ومراقبة المواعيد النهائية",
+    "addTask": "إضافة مهمة",
+    "editTask": "تعديل المهمة",
+    "createDescription": "أنشئ مهمة متابعة جديدة وحدد أولويتها وموعد استحقاقها.",
+    "editDescription": "قم بتحديث تفاصيل المهمة أو حالتها.",
+    "filterByStatus": "الحالة",
+    "filterByPriority": "الأولوية",
+    "filterByDue": "تاريخ الاستحقاق",
+    "allStatuses": "جميع الحالات",
+    "allPriorities": "جميع الأولويات",
+    "dueFilters": {
+      "all": "جميع التواريخ",
+      "overdue": "متأخرة",
+      "upcoming": "قادمة (7 أيام)",
+      "today": "اليوم",
+      "noDueDate": "بدون تاريخ"
+    },
+    "views": {
+      "all": "الكل",
+      "overdue": "المتأخرة",
+      "upcoming": "القادمة",
+      "completed": "المكتملة"
+    },
+    "statuses": {
+      "TODO": "قيد الانتظار",
+      "IN_PROGRESS": "قيد التنفيذ",
+      "COMPLETED": "مكتملة"
+    },
+    "priorities": {
+      "LOW": "منخفضة",
+      "MEDIUM": "متوسطة",
+      "HIGH": "عالية"
+    },
+    "fields": {
+      "title": "عنوان المهمة",
+      "titlePlaceholder": "مثال: إرسال عرض السعر المحدّث",
+      "description": "الوصف",
+      "descriptionPlaceholder": "أضف أي تفاصيل إضافية حول المهمة...",
+      "contact": "جهة الاتصال المرتبطة",
+      "noContact": "بدون جهة اتصال",
+      "dueDate": "تاريخ الاستحقاق",
+      "pickDate": "اختر تاريخاً",
+      "clearDate": "مسح التاريخ",
+      "priority": "الأولوية",
+      "status": "الحالة"
+    },
+    "badges": {
+      "overdue": "متأخرة",
+      "completedOn": "اكتملت في {date}",
+      "noDueDate": "بدون موعد"
+    },
+    "actions": {
+      "complete": "إكمال المهمة",
+      "reopen": "إعادة فتح المهمة"
+    },
+    "deleteDialog": {
+      "title": "حذف المهمة؟",
+      "description": "هل أنت متأكد من حذف المهمة \"{title}\"؟ لا يمكن التراجع عن هذا الإجراء.",
+      "confirm": "نعم، حذف"
+    },
+    "empty": {
+      "title": "لا توجد مهام بعد",
+      "description": "أضف مهام المتابعة الخاصة بك حتى لا يفوتك أي موعد مهم.",
+      "filteredTitle": "لا توجد مهام مطابقة",
+      "filteredDescription": "جرّب تغيير الفلاتر أو عرض جميع المهام."
+    },
+    "toast": {
+      "created": "تمت إضافة المهمة بنجاح",
+      "updated": "تم تحديث المهمة بنجاح",
+      "completed": "تم إكمال المهمة بنجاح",
+      "reopened": "تمت إعادة فتح المهمة",
+      "deleted": "تم حذف المهمة بنجاح"
+    }
+  },
+  "settings": {
+    "title": "الإعدادات",
+    "subtitle": "تخصيص المظهر والألوان واللغة حسب تفضيلاتك",
+    "language": {
+      "title": "اللغة والاتجاه",
+      "description": "اختر لغة الواجهة المفضلة. يتم ضبط اتجاه التخطيط وتنسيق التواريخ تلقائياً.",
+      "arabic": "العربية",
+      "arabicHint": "من اليمين إلى اليسار (RTL)",
+      "english": "English",
+      "englishHint": "من اليسار إلى اليمين (LTR)",
+      "switched": "تم تغيير اللغة بنجاح"
+    },
+    "appearance": {
+      "title": "وضع الإضاءة",
+      "description": "اختر بين المظهر الفاتح أو الداكن أو اتباع إعدادات النظام.",
+      "light": "فاتح",
+      "dark": "داكن",
+      "system": "النظام",
+      "toggle": "تبديل المظهر",
+      "quickDarkMode": "الوضع الداكن"
+    },
+    "palette": {
+      "title": "لوحة الألوان",
+      "description": "اختر سمة الألوان التي تناسب ذوقك. يتم تطبيقها فوراً على كامل التطبيق.",
+      "active": "نشط",
+      "preview": "معاينة السمة",
+      "previewCardTitle": "بطاقة معاينة",
+      "previewCardSubtitle": "مثال حي لألوان الواجهة والعناصر التفاعلية",
+      "previewPrimary": "زر أساسي",
+      "previewSecondary": "ثانوي",
+      "previewBadge": "شارة"
+    }
+  },
+  "themes": {
+    "default": "افتراضي (جرافيت)",
+    "defaultDescription": "ألوان محايدة نظيفة وهادئة للتركيز العالي",
+    "ocean": "المحيط (أزرق)",
+    "oceanDescription": "درجات الأزرق والسيان العصرية والواضحة",
+    "forest": "الغابة (زمردي)",
+    "forestDescription": "درجات الأخضر والزمردي المتوازنة والمريحة",
+    "violet": "بنفسجي",
+    "violetDescription": "درجات البنفسجي الأنيقة ذات الطابع المميز"
+  }
+}

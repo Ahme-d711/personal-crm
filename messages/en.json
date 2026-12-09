@@ -1,0 +1,332 @@
+{
+  "app": {
+    "name": "Personal CRM",
+    "tagline": "Lightweight Relationship Manager",
+    "skipToContent": "Skip to content"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "contacts": "Contacts",
+    "activities": "Activities",
+    "tasks": "Tasks",
+    "settings": "Settings",
+    "menu": "Menu",
+    "navigation": "Main navigation"
+  },
+  "common": {
+    "save": "Save",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "close": "Close",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleting": "Deleting...",
+    "archive": "Archive",
+    "archiving": "Archiving...",
+    "restore": "Restore",
+    "restoring": "Restoring...",
+    "confirm": "Confirm",
+    "view": "View",
+    "viewAll": "View all",
+    "viewDetails": "View details",
+    "quickView": "Quick view",
+    "clearFilters": "Clear filters",
+    "search": "Search",
+    "all": "All",
+    "none": "None",
+    "optional": "Optional",
+    "required": "Required",
+    "actions": "Actions",
+    "createdAt": "Created",
+    "updatedAt": "Last updated",
+    "noResults": "No matching results",
+    "loading": "Loading...",
+    "errorUnexpected": "An unexpected error occurred. Please try again.",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {total}",
+    "openMenu": "Open menu",
+    "back": "Back",
+    "tryAgain": "Try again",
+    "notFoundTitle": "Page not found",
+    "notFoundDescription": "We couldn't find the page or record you requested. It may have been moved or the link is invalid.",
+    "backToDashboard": "Back to Dashboard"
+  },
+  "validation": {
+    "fullNameRequired": "Full name is required",
+    "fullNameTooShort": "Full name must be at least 2 characters",
+    "fullNameTooLong": "Full name is too long",
+    "invalidEmail": "Please enter a valid email address",
+    "phoneTooLong": "Phone number is too long",
+    "companyTooLong": "Company name is too long",
+    "jobTitleTooLong": "Job title is too long",
+    "notesTooLong": "Notes are too long",
+    "titleRequired": "Title is required",
+    "titleTooShort": "Title must be at least 2 characters",
+    "titleTooLong": "Title is too long",
+    "descriptionTooLong": "Description is too long",
+    "contactRequired": "Please select a contact",
+    "invalidDate": "Please enter a valid date",
+    "invalidActivityType": "Invalid activity type",
+    "invalidTaskStatus": "Invalid task status",
+    "invalidTaskPriority": "Invalid task priority"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "subtitle": "A quick overview of your relationships, activities, and upcoming follow-ups",
+    "quickActions": "Quick actions",
+    "addContact": "Add Contact",
+    "addTask": "Add Task",
+    "logActivity": "Log Activity",
+    "metrics": {
+      "activeContacts": "Active Contacts",
+      "totalActivities": "Total Activities",
+      "pendingTasks": "Pending Tasks",
+      "overdueTasks": "Overdue Tasks",
+      "upcomingFollowUps": "Upcoming Follow-ups"
+    },
+    "sections": {
+      "overdueTasks": "Overdue Tasks",
+      "upcomingTasks": "Upcoming Tasks",
+      "recentActivities": "Recent Activities",
+      "recentContacts": "Recently Added Contacts"
+    },
+    "empty": {
+      "overdueTasks": "Great job! You have no overdue tasks.",
+      "upcomingTasks": "No upcoming follow-ups scheduled for the next 7 days.",
+      "recentActivities": "No activities recorded yet.",
+      "recentContacts": "You haven't added any contacts yet."
+    }
+  },
+  "contacts": {
+    "title": "Contacts",
+    "subtitle": "Organize your contacts and client information in one place",
+    "addContact": "Add Contact",
+    "editContact": "Edit Contact",
+    "createDescription": "Enter the details for your new contact.",
+    "editDescription": "Update contact details and save your changes.",
+    "searchPlaceholder": "Search by name, phone, or email...",
+    "filterByCompany": "Filter by company",
+    "allCompanies": "All companies",
+    "activeTab": "Active",
+    "archivedTab": "Archived",
+    "count": "{count, plural, =0 {No contacts} one {1 contact} other {# contacts}}",
+    "fields": {
+      "fullName": "Full name",
+      "fullNamePlaceholder": "e.g. Sara Al-Mansour",
+      "phone": "Phone",
+      "phonePlaceholder": "e.g. +1 (555) 123-4567",
+      "email": "Email",
+      "emailPlaceholder": "name@example.com",
+      "company": "Company",
+      "companyPlaceholder": "e.g. Noor Ventures",
+      "jobTitle": "Job title",
+      "jobTitlePlaceholder": "e.g. Product Manager",
+      "notes": "Notes",
+      "notesPlaceholder": "Add any important context or notes about this contact..."
+    },
+    "table": {
+      "contact": "Contact",
+      "company": "Company",
+      "phone": "Phone",
+      "email": "Email",
+      "createdAt": "Added"
+    },
+    "details": {
+      "title": "Contact Profile",
+      "contactInfo": "Contact Information",
+      "notes": "Notes",
+      "noNotes": "No notes recorded.",
+      "activities": "Activity Timeline",
+      "tasks": "Related Tasks",
+      "archivedBanner": "This contact is currently archived. You can restore it at any time with all related activities and tasks intact.",
+      "openFullProfile": "Open full profile",
+      "logActivity": "Log Activity",
+      "addTask": "Add Task"
+    },
+    "archiveDialog": {
+      "title": "Archive contact?",
+      "description": "\"{name}\" will be hidden from the active contacts list while preserving all related activities and tasks. You can restore them at any time.",
+      "confirm": "Yes, archive"
+    },
+    "empty": {
+      "activeTitle": "No contacts yet",
+      "activeDescription": "Start by adding your first contact to keep track of your relationships.",
+      "archivedTitle": "No archived contacts",
+      "archivedDescription": "Contacts you archive will appear here and can be restored anytime.",
+      "filteredTitle": "No matching contacts",
+      "filteredDescription": "Try adjusting your search query or clearing filters."
+    },
+    "toast": {
+      "created": "Contact created successfully",
+      "updated": "Contact updated successfully",
+      "archived": "Contact archived successfully",
+      "restored": "Contact restored successfully"
+    }
+  },
+  "activities": {
+    "title": "Activities & Notes",
+    "subtitle": "Track every call, meeting, email, and note chronologically",
+    "logActivity": "Log Activity",
+    "editActivity": "Edit Activity",
+    "createDescription": "Record a new interaction and link it to a contact.",
+    "editDescription": "Update the details of this activity.",
+    "filterByType": "Filter by type",
+    "filterByContact": "Filter by contact",
+    "allTypes": "All types",
+    "allContacts": "All contacts",
+    "types": {
+      "CALL": "Call",
+      "MEETING": "Meeting",
+      "EMAIL": "Email",
+      "NOTE": "Note",
+      "OTHER": "Other"
+    },
+    "fields": {
+      "contact": "Contact",
+      "selectContact": "Select a contact",
+      "type": "Activity type",
+      "title": "Title",
+      "titlePlaceholder": "e.g. Follow-up call about proposal",
+      "description": "Description",
+      "descriptionPlaceholder": "Summarize what was discussed or decided...",
+      "occurredAt": "Date & time"
+    },
+    "deleteDialog": {
+      "title": "Delete activity?",
+      "description": "Are you sure you want to delete \"{title}\"? This action cannot be undone.",
+      "confirm": "Yes, delete"
+    },
+    "empty": {
+      "title": "No activities yet",
+      "description": "Log calls, meetings, emails, and notes to build a clear interaction timeline.",
+      "filteredTitle": "No matching activities",
+      "filteredDescription": "Try changing the activity type or contact filter.",
+      "noContactsHint": "Add a contact first so you can log activities."
+    },
+    "toast": {
+      "created": "Activity logged successfully",
+      "updated": "Activity updated successfully",
+      "deleted": "Activity deleted successfully"
+    }
+  },
+  "tasks": {
+    "title": "Follow-ups & Tasks",
+    "subtitle": "Stay on top of your follow-ups and deadlines",
+    "addTask": "Add Task",
+    "editTask": "Edit Task",
+    "createDescription": "Create a follow-up task with priority and due date.",
+    "editDescription": "Update task details or status.",
+    "filterByStatus": "Status",
+    "filterByPriority": "Priority",
+    "filterByDue": "Due date",
+    "allStatuses": "All statuses",
+    "allPriorities": "All priorities",
+    "dueFilters": {
+      "all": "All dates",
+      "overdue": "Overdue",
+      "upcoming": "Upcoming (7 days)",
+      "today": "Today",
+      "noDueDate": "No due date"
+    },
+    "views": {
+      "all": "All",
+      "overdue": "Overdue",
+      "upcoming": "Upcoming",
+      "completed": "Completed"
+    },
+    "statuses": {
+      "TODO": "To Do",
+      "IN_PROGRESS": "In Progress",
+      "COMPLETED": "Completed"
+    },
+    "priorities": {
+      "LOW": "Low",
+      "MEDIUM": "Medium",
+      "HIGH": "High"
+    },
+    "fields": {
+      "title": "Task title",
+      "titlePlaceholder": "e.g. Send updated pricing proposal",
+      "description": "Description",
+      "descriptionPlaceholder": "Add any extra context for this task...",
+      "contact": "Related contact",
+      "noContact": "No contact",
+      "dueDate": "Due date",
+      "pickDate": "Pick a date",
+      "clearDate": "Clear date",
+      "priority": "Priority",
+      "status": "Status"
+    },
+    "badges": {
+      "overdue": "Overdue",
+      "completedOn": "Completed {date}",
+      "noDueDate": "No due date"
+    },
+    "actions": {
+      "complete": "Mark complete",
+      "reopen": "Reopen task"
+    },
+    "deleteDialog": {
+      "title": "Delete task?",
+      "description": "Are you sure you want to delete \"{title}\"? This action cannot be undone.",
+      "confirm": "Yes, delete"
+    },
+    "empty": {
+      "title": "No tasks yet",
+      "description": "Create follow-up tasks so nothing slips through the cracks.",
+      "filteredTitle": "No matching tasks",
+      "filteredDescription": "Try adjusting your filters or viewing all tasks."
+    },
+    "toast": {
+      "created": "Task created successfully",
+      "updated": "Task updated successfully",
+      "completed": "Task marked as completed",
+      "reopened": "Task reopened",
+      "deleted": "Task deleted successfully"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Customize appearance, color palette, and language preferences",
+    "language": {
+      "title": "Language & Direction",
+      "description": "Choose your preferred interface language. Layout direction and date formatting adapt automatically.",
+      "arabic": "العربية",
+      "arabicHint": "Right-to-Left (RTL)",
+      "english": "English",
+      "englishHint": "Left-to-Right (LTR)",
+      "switched": "Language updated"
+    },
+    "appearance": {
+      "title": "Appearance Mode",
+      "description": "Switch between light, dark, or system-matched appearance.",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System",
+      "toggle": "Toggle theme",
+      "quickDarkMode": "Dark mode"
+    },
+    "palette": {
+      "title": "Color Palette",
+      "description": "Choose from four curated color themes applied immediately across the entire app.",
+      "active": "Active",
+      "preview": "Live Preview",
+      "previewCardTitle": "Preview Card",
+      "previewCardSubtitle": "Live preview of surfaces, accents, and interactive elements",
+      "previewPrimary": "Primary Action",
+      "previewSecondary": "Secondary",
+      "previewBadge": "Badge"
+    }
+  },
+  "themes": {
+    "default": "Default (Graphite)",
+    "defaultDescription": "Clean, distraction-free neutral graphite tones",
+    "ocean": "Ocean (Blue)",
+    "oceanDescription": "Crisp blue and cyan tones for clarity",
+    "forest": "Forest (Emerald)",
+    "forestDescription": "Balanced green and emerald accents",
+    "violet": "Violet (Purple)",
+    "violetDescription": "Refined purple and violet highlights"
+  }
+}

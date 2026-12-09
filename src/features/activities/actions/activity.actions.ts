@@ -1,0 +1,157 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { prisma } from "@/lib/db/prisma";
+import {
+  normalizeOptionalText,
+  type ActionResult,
+} from "@/lib/validations/action-result";
+import { activitySchema, type ActivityFormValues } from "../schemas/activity.schema";
+
+export async function createActivityAction(
+  input: ActivityFormValues
+): Promise<ActionResult<{ id: string }>> {
+  const parsed = activitySchema.safeParse(input);
+  if (!parsed.success) {
+    const fieldErrors: Record<string, string> = {};
+    for (const issue of parsed.error.issues) {
+      const key = String(issue.path[0] ?? "form");
+      if (!fieldErrors[key]) {
+        fieldErrors[key] = issue.message;
+      }
+    }
+    return {
+      ok: false,
+      error: "validation.titleRequired",
+      fieldErrors,
+    };
+  }
+
+  try {
+    const contact = await prisma.contact.findUnique({
+      where: { id: parsed.data.contactId },
+      select: { id: true },
+    });
+
+    if (!contact) {
+      return {
+        ok: false,
+        error: "validation.contactRequired",
+        fieldErrors: { contactId: "validation.contactRequired" },
+      };
+    }
+
+    const created = await prisma.activity.create({
+      data: {
+        contactId: parsed.data.contactId,
+        type: parsed.data.type,
+        title: parsed.data.title,
+        description: normalizeOptionalText(parsed.data.description),
+        occurredAt: new Date(parsed.data.occurredAt),
+      },
+      select: { id: true },
+    });
+
+    revalidatePath("/");
+    revalidatePath("/activities");
+    revalidatePath("/contacts");
+    revalidatePath(`/contacts/${parsed.data.contactId}`);
+
+    return { ok: true, data: { id: created.id } };
+  } catch (error) {
+    console.error("createActivityAction error:", error);
+    return { ok: false, error: "common.errorUnexpected" };
+  }
+}
+
+export async function updateActivityAction(
+  id: string,
+  input: ActivityFormValues
+): Promise<ActionResult<{ id: string }>> {
+  const parsed = activitySchema.safeParse(input);
+  if (!parsed.success) {
+    const fieldErrors: Record<string, string> = {};
+    for (const issue of parsed.error.issues) {
+      const key = String(issue.path[0] ?? "form");
+      if (!fieldErrors[key]) {
+        fieldErrors[key] = issue.message;
+      }
+    }
+    return {
+      ok: false,
+      error: "validation.titleRequired",
+      fieldErrors,
+    };
+  }
+
+  try {
+    const [existing, targetContact] = await Promise.all([
+      prisma.activity.findUnique({
+        where: { id },
+        select: { contactId: true },
+      }),
+      prisma.contact.findUnique({
+        where: { id: parsed.data.contactId },
+        select: { id: true },
+      }),
+    ]);
+
+    if (!existing) {
+      return { ok: false, error: "common.errorUnexpected" };
+    }
+
+    if (!targetContact) {
+      return {
+        ok: false,
+        error: "validation.contactRequired",
+        fieldErrors: { contactId: "validation.contactRequired" },
+      };
+    }
+
+    const updated = await prisma.activity.update({
+      where: { id },
+      data: {
+        contactId: parsed.data.contactId,
+        type: parsed.data.type,
+        title: parsed.data.title,
+        description: normalizeOptionalText(parsed.data.description),
+        occurredAt: new Date(parsed.data.occurredAt),
+      },
+      select: { id: true },
+    });
+
+    revalidatePath("/");
+    revalidatePath("/activities");
+    revalidatePath("/contacts");
+    revalidatePath(`/contacts/${parsed.data.contactId}`);
+    if (existing && existing.contactId !== parsed.data.contactId) {
+      revalidatePath(`/contacts/${existing.contactId}`);
+    }
+
+    return { ok: true, data: { id: updated.id } };
+  } catch (error) {
+    console.error("updateActivityAction error:", error);
+    return { ok: false, error: "common.errorUnexpected" };
+  }
+}
+
+export async function deleteActivityAction(
+  id: string
+): Promise<ActionResult<{ id: string }>> {
+  try {
+    const deleted = await prisma.activity.delete({
+      where: { id },
+      select: { id: true, contactId: true },
+    });
+
+    revalidatePath("/");
+    revalidatePath("/activities");
+    revalidatePath("/contacts");
+    revalidatePath(`/contacts/${deleted.contactId}`);
+
+    return { ok: true, data: { id: deleted.id } };
+  } catch (error) {
+    console.error("deleteActivityAction error:", error);
+    return { ok: false, error: "common.errorUnexpected" };
+  }
+}
