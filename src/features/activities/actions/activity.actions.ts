@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getSession } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
 import {
   normalizeOptionalText,
@@ -11,6 +12,9 @@ import { activitySchema, type ActivityFormValues } from "../schemas/activity.sch
 export async function createActivityAction(
   input: ActivityFormValues
 ): Promise<ActionResult<{ id: string }>> {
+  const session = await getSession();
+  if (!session) return { ok: false, error: "auth.unauthorized" };
+
   const parsed = activitySchema.safeParse(input);
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {};
@@ -68,6 +72,9 @@ export async function updateActivityAction(
   id: string,
   input: ActivityFormValues
 ): Promise<ActionResult<{ id: string }>> {
+  const session = await getSession();
+  if (!session) return { ok: false, error: "auth.unauthorized" };
+
   const parsed = activitySchema.safeParse(input);
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {};
@@ -138,6 +145,9 @@ export async function updateActivityAction(
 export async function deleteActivityAction(
   id: string
 ): Promise<ActionResult<{ id: string }>> {
+  const session = await getSession();
+  if (!session) return { ok: false, error: "auth.unauthorized" };
+
   try {
     const deleted = await prisma.activity.delete({
       where: { id },

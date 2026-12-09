@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getSession } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
 import {
   normalizeOptionalText,
@@ -11,6 +12,9 @@ import { contactSchema, type ContactFormValues } from "../schemas/contact.schema
 export async function createContactAction(
   input: ContactFormValues
 ): Promise<ActionResult<{ id: string }>> {
+  const session = await getSession();
+  if (!session) return { ok: false, error: "auth.unauthorized" };
+
   const parsed = contactSchema.safeParse(input);
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {};
@@ -56,6 +60,9 @@ export async function updateContactAction(
   id: string,
   input: ContactFormValues
 ): Promise<ActionResult<{ id: string }>> {
+  const session = await getSession();
+  if (!session) return { ok: false, error: "auth.unauthorized" };
+
   const parsed = contactSchema.safeParse(input);
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {};
@@ -102,6 +109,9 @@ export async function updateContactAction(
 export async function archiveContactAction(
   id: string
 ): Promise<ActionResult<{ id: string }>> {
+  const session = await getSession();
+  if (!session) return { ok: false, error: "auth.unauthorized" };
+
   try {
     await prisma.contact.update({
       where: { id },
@@ -122,6 +132,9 @@ export async function archiveContactAction(
 export async function restoreContactAction(
   id: string
 ): Promise<ActionResult<{ id: string }>> {
+  const session = await getSession();
+  if (!session) return { ok: false, error: "auth.unauthorized" };
+
   try {
     await prisma.contact.update({
       where: { id },

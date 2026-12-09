@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { BookUser, ChevronLeft, ChevronRight, Menu } from "lucide-react";
+import { BookUser, ChevronLeft, ChevronRight, LogOut, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -18,6 +18,7 @@ import { Separator } from "@/components/ui/separator";
 import { SidebarNav } from "./sidebar-nav";
 import { LanguageSwitcher } from "./language-switcher";
 import { ThemeControls } from "./theme-controls";
+import { logoutAction } from "@/features/auth/actions/auth.actions";
 import { getDirection, type AppLocale } from "@/i18n/config";
 
 interface AppShellProps {
@@ -32,7 +33,9 @@ export function AppShell({ children }: AppShellProps) {
   const tNav = useTranslations("nav");
   const tCommon = useTranslations("common");
   const tContacts = useTranslations("contacts");
+  const tAuth = useTranslations("auth");
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [loggingOut, startLogout] = React.useTransition();
 
   const pageMeta = React.useMemo(() => {
     if (pathname === "/") {
@@ -60,6 +63,16 @@ export function AppShell({ children }: AppShellProps) {
   }, [pathname, tApp, tContacts, tNav]);
 
   const BreadcrumbSeparator = dir === "rtl" ? ChevronLeft : ChevronRight;
+
+  if (pathname === "/login") {
+    return <>{children}</>;
+  }
+
+  function handleLogout() {
+    startLogout(async () => {
+      await logoutAction();
+    });
+  }
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
@@ -143,6 +156,17 @@ export function AppShell({ children }: AppShellProps) {
           <div className="flex items-center gap-1.5">
             <LanguageSwitcher />
             <ThemeControls />
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              disabled={loggingOut}
+              aria-label={tAuth("signOut")}
+              title={tAuth("signOut")}
+              onClick={handleLogout}
+            >
+              <LogOut className="size-4" />
+            </Button>
           </div>
         </header>
 

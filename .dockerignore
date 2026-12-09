@@ -1,0 +1,15 @@
+.git
+.gitignore
+.next
+node_modules
+npm-debug.log*
+.env
+.env.*
+!.env.example
+prisma/*.db
+prisma/*.db-*
+src/generated/prisma
+coverage
+README.md
+AGENTS.md
+*.tsbuildinfo

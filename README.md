@@ -73,6 +73,25 @@ npm run build      # Production build
 npm run start      # Start production server
 ```
 
+## Running with Docker
+
+A production multi-stage `Dockerfile` and `docker-compose.yml` are included with persistent SQLite storage (`crm_data:/data`), automatic database migrations on startup, automatic first-run creation of the single admin account, non-root execution, and a `/api/health` check.
+
+```bash
+docker compose up -d --build
+```
+
+Then open [http://localhost:3000](http://localhost:3000) and sign in with the default account (auto-created on first run, configurable via `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `AUTH_SECRET` in `.env` or `docker-compose.yml`):
+
+- **Email**: `admin@personal-crm.local`
+- **Password**: `Admin@12345`
+
+To stop the container (preserving database data in the `personal_crm_data` volume):
+
+```bash
+docker compose down
+```
+
 ## Project Architecture
 
 ```text

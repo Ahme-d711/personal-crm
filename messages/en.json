@@ -328,5 +328,19 @@
     "forestDescription": "Balanced green and emerald accents",
     "violet": "Violet (Purple)",
     "violetDescription": "Refined purple and violet highlights"
+  },
+  "auth": {
+    "subtitle": "Sign in to access your Personal CRM workspace",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in",
+    "signingIn": "Signing in...",
+    "signOut": "Sign out",
+    "loginSuccess": "Signed in successfully",
+    "invalidCredentials": "Invalid email or password",
+    "unauthorized": "Please sign in to continue",
+    "validation": {
+      "passwordRequired": "Password is required"
+    }
   }
 }

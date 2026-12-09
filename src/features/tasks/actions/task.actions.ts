@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getSession } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
 import { parseLocalDateInput } from "@/lib/utils/date";
 import {
@@ -16,6 +17,9 @@ import {
 export async function createTaskAction(
   input: TaskFormValues
 ): Promise<ActionResult<{ id: string }>> {
+  const session = await getSession();
+  if (!session) return { ok: false, error: "auth.unauthorized" };
+
   const parsed = taskSchema.safeParse(input);
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {};
@@ -82,6 +86,9 @@ export async function updateTaskAction(
   id: string,
   input: TaskFormValues
 ): Promise<ActionResult<{ id: string }>> {
+  const session = await getSession();
+  if (!session) return { ok: false, error: "auth.unauthorized" };
+
   const parsed = taskSchema.safeParse(input);
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {};
@@ -161,6 +168,9 @@ export async function toggleTaskCompletionAction(
   id: string,
   complete: boolean
 ): Promise<ActionResult<{ id: string }>> {
+  const session = await getSession();
+  if (!session) return { ok: false, error: "auth.unauthorized" };
+
   try {
     const existing = await prisma.task.findUnique({
       where: { id },
@@ -196,6 +206,9 @@ export async function toggleTaskCompletionAction(
 export async function deleteTaskAction(
   id: string
 ): Promise<ActionResult<{ id: string }>> {
+  const session = await getSession();
+  if (!session) return { ok: false, error: "auth.unauthorized" };
+
   try {
     const deleted = await prisma.task.delete({
       where: { id },
