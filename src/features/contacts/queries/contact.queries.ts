@@ -28,9 +28,9 @@ export async function getContacts(
 
   if (search) {
     where.OR = [
-      { fullName: { contains: search } },
-      { phone: { contains: search } },
-      { email: { contains: search } },
+      { fullName: { contains: search, mode: "insensitive" } },
+      { phone: { contains: search, mode: "insensitive" } },
+      { email: { contains: search, mode: "insensitive" } },
     ];
   }
 

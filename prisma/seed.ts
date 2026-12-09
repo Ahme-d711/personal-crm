@@ -1,9 +1,25 @@
 import "dotenv/config";
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
-import { PrismaClient, ActivityType, TaskPriority, TaskStatus } from "../src/generated/prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { Pool } from "pg";
+import {
+  PrismaClient,
+  ActivityType,
+  TaskPriority,
+  TaskStatus,
+} from "../src/generated/prisma/client";
 
-const url = process.env.DATABASE_URL ?? "file:./prisma/dev.db";
-const adapter = new PrismaBetterSqlite3({ url });
+const connectionString =
+  process.env.DATABASE_URL?.trim() || process.env.DIRECT_URL?.trim();
+
+if (!connectionString || connectionString.startsWith("file:")) {
+  console.error(
+    "Missing PostgreSQL DATABASE_URL (or DIRECT_URL). Configure .env before running db:seed."
+  );
+  process.exit(1);
+}
+
+const pool = new Pool({ connectionString, max: 3 });
+const adapter = new PrismaPg(pool);
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
@@ -130,4 +146,5 @@ main()
   })
   .finally(async () => {
     await prisma.$disconnect();
+    await pool.end();
   });

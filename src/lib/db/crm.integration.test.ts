@@ -1,8 +1,5 @@
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
-import Database from "better-sqlite3";
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   ActivityType,
@@ -13,59 +10,65 @@ import {
 import { computeDashboardMetrics } from "@/features/dashboard/queries/dashboard.calculations";
 import { resolveCompletedAt } from "@/features/tasks/schemas/task.schema";
 import { parseLocalDateInput } from "@/lib/utils/date";
+import { hashPassword, verifyPassword } from "@/lib/auth/password";
 
-describe("CRM SQLite database integration (isolated temporary DB)", () => {
-  const tempDbPath = path.join(
-    os.tmpdir(),
-    `personal-crm-test-${process.pid}-${Date.now()}.db`
-  );
+const testDatabaseUrl = process.env.TEST_DATABASE_URL?.trim();
+
+describe("CRM PostgreSQL database integration", () => {
+  let pool: Pool;
   let prisma: PrismaClient;
 
-  beforeAll(() => {
-    const migrationSqlPath = path.resolve(
-      process.cwd(),
-      "prisma/migrations/20261209205943_init/migration.sql"
-    );
-    const migrationSql = fs.readFileSync(migrationSqlPath, "utf8");
+  beforeAll(async () => {
+    if (!testDatabaseUrl) {
+      throw new Error(
+        "TEST_DATABASE_URL is required to run PostgreSQL integration tests. " +
+          "Run `npm run test:integration:docker` to use a disposable local PostgreSQL container, " +
+          "or set TEST_DATABASE_URL to an isolated test PostgreSQL database."
+      );
+    }
 
-    const sqlite = new Database(tempDbPath);
-    sqlite.exec(migrationSql);
-    sqlite.close();
-
-    const adapter = new PrismaBetterSqlite3({ url: `file:${tempDbPath}` });
+    pool = new Pool({ connectionString: testDatabaseUrl, max: 3 });
+    const adapter = new PrismaPg(pool);
     prisma = new PrismaClient({ adapter });
+
+    // Clean any leftover rows in the isolated test database
+    await prisma.activity.deleteMany();
+    await prisma.task.deleteMany();
+    await prisma.contact.deleteMany();
+    await prisma.user.deleteMany();
   });
 
   afterAll(async () => {
-    await prisma.$disconnect();
-    for (const suffix of ["", "-journal", "-shm", "-wal"]) {
-      const target = `${tempDbPath}${suffix}`;
-      if (fs.existsSync(target)) {
-        fs.unlinkSync(target);
-      }
+    if (prisma) {
+      await prisma.activity.deleteMany();
+      await prisma.task.deleteMany();
+      await prisma.contact.deleteMany();
+      await prisma.user.deleteMany();
+      await prisma.$disconnect();
+    }
+    if (pool) {
+      await pool.end();
     }
   });
 
-  it("supports contact CRUD, search, soft archive/restore, and preserves related records", async () => {
+  it("supports contact CRUD, case-insensitive search, soft archive/restore, and preserves related records", async () => {
     const created = await prisma.contact.create({
       data: {
         fullName: "Sara Al-Mansour",
         phone: "+966 50 111 2222",
-        email: "sara@noor.sa",
+        email: "Sara@Noor.SA",
         company: "Noor Ventures",
         jobTitle: "Product Lead",
         notes: "Initial note",
       },
     });
 
-    // Update contact
     const updated = await prisma.contact.update({
       where: { id: created.id },
       data: { jobTitle: "VP of Product" },
     });
     expect(updated.jobTitle).toBe("VP of Product");
 
-    // Link an activity and a task
     const activity = await prisma.activity.create({
       data: {
         contactId: created.id,
@@ -85,9 +88,12 @@ describe("CRM SQLite database integration (isolated temporary DB)", () => {
       },
     });
 
-    // Search by email & company
+    // PostgreSQL case-insensitive search
     const foundByEmail = await prisma.contact.findMany({
-      where: { archivedAt: null, email: { contains: "noor.sa" } },
+      where: {
+        archivedAt: null,
+        email: { contains: "noor.sa", mode: "insensitive" },
+      },
     });
     expect(foundByEmail).toHaveLength(1);
 
@@ -124,7 +130,16 @@ describe("CRM SQLite database integration (isolated temporary DB)", () => {
     expect(await prisma.contact.count({ where: { archivedAt: null } })).toBe(1);
   });
 
-  it("handles chronological activities, standalone tasks, completion/reopen, and real dashboard metrics", async () => {
+  it("handles chronological activities, standalone tasks, completion/reopen, user auth, and real dashboard metrics", async () => {
+    const user = await prisma.user.create({
+      data: {
+        email: "admin@personal-crm.local",
+        name: "Admin",
+        passwordHash: hashPassword("Admin@12345"),
+      },
+    });
+    expect(verifyPassword("Admin@12345", user.passwordHash)).toBe(true);
+
     const contact = await prisma.contact.create({
       data: {
         fullName: "Omar Al-Khatib",
@@ -156,7 +171,6 @@ describe("CRM SQLite database integration (isolated temporary DB)", () => {
     });
     expect(timeline.map((a) => a.id)).toEqual([newerActivity.id, olderActivity.id]);
 
-    // Edit & delete older activity
     const edited = await prisma.activity.update({
       where: { id: olderActivity.id },
       data: { title: "Updated note" },
@@ -166,7 +180,6 @@ describe("CRM SQLite database integration (isolated temporary DB)", () => {
     await prisma.activity.delete({ where: { id: olderActivity.id } });
     expect(await prisma.activity.findUnique({ where: { id: olderActivity.id } })).toBeNull();
 
-    // Create standalone task (no contact) + overdue task
     const standalone = await prisma.task.create({
       data: {
         title: "Review quarterly goals",
@@ -187,7 +200,6 @@ describe("CRM SQLite database integration (isolated temporary DB)", () => {
       },
     });
 
-    // Complete and reopen lifecycle
     const completedAt = resolveCompletedAt("COMPLETED", null, new Date("2026-12-09T12:00:00Z"));
     const completedTask = await prisma.task.update({
       where: { id: standalone.id },
@@ -204,7 +216,6 @@ describe("CRM SQLite database integration (isolated temporary DB)", () => {
     });
     expect(reopenedTask.completedAt).toBeNull();
 
-    // Compute real dashboard metrics from DB state
     const referenceDate = new Date(2026, 11, 9, 15, 0, 0);
     const [activeContactsCount, totalActivitiesCount, allTasks] = await Promise.all([
       prisma.contact.count({ where: { archivedAt: null } }),
@@ -223,9 +234,8 @@ describe("CRM SQLite database integration (isolated temporary DB)", () => {
     expect(metrics.totalActivities).toBe(2);
     expect(metrics.pendingTasks).toBe(3);
     expect(metrics.overdueTasks).toBe(1);
-    expect(metrics.upcomingFollowUps).toBe(2); // Dec 9 (today) + Dec 10
+    expect(metrics.upcomingFollowUps).toBe(2);
 
-    // Marking the overdue task as completed removes it from overdue & pending
     await prisma.task.update({
       where: { id: overdue.id },
       data: { status: TaskStatus.COMPLETED, completedAt: new Date() },

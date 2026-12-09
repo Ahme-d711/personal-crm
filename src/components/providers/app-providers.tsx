@@ -5,7 +5,6 @@ import { ThemeProvider } from "next-themes";
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
-import { PaletteProvider } from "./palette-provider";
 
 interface AppProvidersProps {
   direction: "rtl" | "ltr";
@@ -21,16 +20,14 @@ export function AppProviders({ direction, children }: AppProvidersProps) {
         enableSystem
         disableTransitionOnChange
       >
-        <PaletteProvider>
-          <TooltipProvider>
-            {children}
-            <Toaster
-              position={direction === "rtl" ? "bottom-left" : "bottom-right"}
-              dir={direction}
-              richColors
-            />
-          </TooltipProvider>
-        </PaletteProvider>
+        <TooltipProvider>
+          {children}
+          <Toaster
+            position={direction === "rtl" ? "bottom-left" : "bottom-right"}
+            dir={direction}
+            richColors
+          />
+        </TooltipProvider>
       </ThemeProvider>
     </DirectionProvider>
   );

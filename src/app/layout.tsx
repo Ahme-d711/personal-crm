@@ -5,7 +5,6 @@ import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { AppProviders } from "@/components/providers/app-providers";
 import { AppShell } from "@/components/layout/app-shell";
 import { getDirection, type AppLocale } from "@/i18n/config";
-import { DEFAULT_PALETTE, PALETTE_STORAGE_KEY } from "@/config/themes";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -35,20 +34,6 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const paletteInitScript = `
-(function() {
-  try {
-    var key = ${JSON.stringify(PALETTE_STORAGE_KEY)};
-    var valid = ["default", "ocean", "forest", "violet"];
-    var saved = window.localStorage.getItem(key);
-    var palette = valid.indexOf(saved) !== -1 ? saved : ${JSON.stringify(DEFAULT_PALETTE)};
-    document.documentElement.setAttribute("data-palette", palette);
-  } catch (e) {
-    document.documentElement.setAttribute("data-palette", ${JSON.stringify(DEFAULT_PALETTE)});
-  }
-})();
-`;
-
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -66,13 +51,9 @@ export default async function RootLayout({
     <html
       lang={locale}
       dir={direction}
-      data-palette={DEFAULT_PALETTE}
       suppressHydrationWarning
       className={`${fontVarClass} h-full antialiased`}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: paletteInitScript }} />
-      </head>
       <body className="min-h-full bg-background font-sans text-foreground">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <AppProviders direction={direction}>

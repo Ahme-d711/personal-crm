@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Personal CRM",
+    "name": "Moghz CRM",
     "tagline": "Lightweight Relationship Manager",
     "skipToContent": "Skip to content"
   },
@@ -288,7 +288,7 @@
   },
   "settings": {
     "title": "Settings",
-    "subtitle": "Customize appearance, color palette, and language preferences",
+    "subtitle": "Customize appearance and language preferences",
     "language": {
       "title": "Language & Direction",
       "description": "Choose your preferred interface language. Layout direction and date formatting adapt automatically.",
@@ -306,33 +306,26 @@
       "system": "System",
       "toggle": "Toggle theme",
       "quickDarkMode": "Dark mode"
-    },
-    "palette": {
-      "title": "Color Palette",
-      "description": "Choose from four curated color themes applied immediately across the entire app.",
-      "active": "Active",
-      "preview": "Live Preview",
-      "previewCardTitle": "Preview Card",
-      "previewCardSubtitle": "Live preview of surfaces, accents, and interactive elements",
-      "previewPrimary": "Primary Action",
-      "previewSecondary": "Secondary",
-      "previewBadge": "Badge"
     }
   },
-  "themes": {
-    "default": "Default (Graphite)",
-    "defaultDescription": "Clean, distraction-free neutral graphite tones",
-    "ocean": "Ocean (Blue)",
-    "oceanDescription": "Crisp blue and cyan tones for clarity",
-    "forest": "Forest (Emerald)",
-    "forestDescription": "Balanced green and emerald accents",
-    "violet": "Violet (Purple)",
-    "violetDescription": "Refined purple and violet highlights"
-  },
   "auth": {
-    "subtitle": "Sign in to access your Personal CRM workspace",
+    "welcomeTitle": "Welcome back",
+    "subtitle": "Enter your credentials to access your private workspace",
+    "heroTitle": "Organize every relationship and follow-up in one calm place.",
+    "heroDescription": "A lightweight personal CRM built for clarity and speed — zero clutter, zero enterprise bloat.",
+    "highlights": {
+      "contactsTitle": "Structured Contacts",
+      "contactsDescription": "Instant search, rich profiles, and safe archiving that keeps full history intact.",
+      "activitiesTitle": "Chronological Timeline",
+      "activitiesDescription": "Track calls, meetings, emails, and notes across every relationship.",
+      "tasksTitle": "Focused Follow-ups",
+      "tasksDescription": "Clear priorities, due dates, and immediate visibility into overdue tasks."
+    },
+    "securityNote": "Private single-user workspace protected with signed sessions",
     "email": "Email",
     "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "signIn": "Sign in",
     "signingIn": "Signing in...",
     "signOut": "Sign out",

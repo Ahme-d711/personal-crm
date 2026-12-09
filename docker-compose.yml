@@ -7,16 +7,10 @@ services:
     restart: unless-stopped
     ports:
       - "127.0.0.1:3000:3000"
+    env_file:
+      - .env
     environment:
       NODE_ENV: production
-      DATABASE_URL: "file:/data/personal-crm.db"
-      ADMIN_EMAIL: "${ADMIN_EMAIL:-admin@personal-crm.local}"
-      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-Admin@12345}"
-      ADMIN_NAME: "${ADMIN_NAME:-Admin}"
-      AUTH_SECRET: "${AUTH_SECRET:-personal-crm-docker-change-this-secret}"
-      COOKIE_SECURE: "${COOKIE_SECURE:-false}"
-    volumes:
-      - crm_data:/data
     healthcheck:
       test:
         [
@@ -29,7 +23,3 @@ services:
       timeout: 5s
       retries: 3
       start_period: 15s
-
-volumes:
-  crm_data:
-    name: personal_crm_data

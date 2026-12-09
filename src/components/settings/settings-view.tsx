@@ -4,10 +4,8 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useLocale, useTranslations } from "next-intl";
-import { Check, Languages, Monitor, Moon, Palette, Sun } from "lucide-react";
+import { Check, Languages, Monitor, Moon, Sun } from "lucide-react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -16,22 +14,25 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
-import { usePalette } from "@/components/providers/palette-provider";
-import { PALETTE_METADATA, type PaletteId } from "@/config/themes";
 import { setLocaleAction } from "@/i18n/actions";
 import type { AppLocale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
+
+const emptySubscribe = () => () => {};
 
 export function SettingsView() {
   const locale = useLocale() as AppLocale;
   const router = useRouter();
   const { theme, setTheme, resolvedTheme } = useTheme();
-  const { palette, setPalette, mounted } = usePalette();
   const t = useTranslations("settings");
-  const tRoot = useTranslations();
   const [localePending, startLocaleTransition] = React.useTransition();
+
+  const mounted = React.useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   function handleLocaleChange(nextLocale: AppLocale) {
     if (nextLocale === locale || localePending) return;
@@ -42,10 +43,6 @@ export function SettingsView() {
         router.refresh();
       }
     });
-  }
-
-  function handlePaletteSelect(nextPalette: PaletteId) {
-    setPalette(nextPalette);
   }
 
   const isDark = mounted && resolvedTheme === "dark";
@@ -107,7 +104,7 @@ export function SettingsView() {
         </CardContent>
       </Card>
 
-      {/* Appearance Mode */}
+      {/* Appearance Mode (Light / Dark / System) */}
       <Card>
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
@@ -167,103 +164,6 @@ export function SettingsView() {
                 </button>
               );
             })}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Four Color Palettes */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Palette className="size-4 text-primary" />
-            <span>{t("palette.title")}</span>
-          </CardTitle>
-          <CardDescription>{t("palette.description")}</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2">
-            {PALETTE_METADATA.map((item) => {
-              const active = mounted && palette === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handlePaletteSelect(item.id)}
-                  className={cn(
-                    "group flex flex-col gap-3 rounded-xl border p-4 text-start transition-all",
-                    active
-                      ? "border-primary bg-primary/5 ring-2 ring-primary/20"
-                      : "border-border bg-card hover:border-foreground/20 hover:bg-muted/30"
-                  )}
-                >
-                  <div className="flex w-full items-center justify-between gap-2">
-                    <span className="font-medium text-foreground">
-                      {tRoot(item.translationKey)}
-                    </span>
-                    {active ? (
-                      <Badge variant="default" className="gap-1">
-                        <Check className="size-3" />
-                        {t("palette.active")}
-                      </Badge>
-                    ) : null}
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    {tRoot(item.descriptionKey)}
-                  </p>
-
-                  {/* Live Scoped Palette Preview using themes.css variables */}
-                  <div
-                    data-palette={item.id}
-                    className={cn(
-                      "w-full rounded-lg border border-border bg-background p-3",
-                      isDark ? "dark" : ""
-                    )}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5">
-                        <span className="size-4 rounded-full bg-primary" />
-                        <span className="size-4 rounded-full bg-secondary border border-border" />
-                        <span className="size-4 rounded-full bg-accent border border-border" />
-                        <span className="size-4 rounded-full bg-chart-2" />
-                      </div>
-                      <span className="rounded-md bg-primary px-2 py-0.5 text-[10px] font-medium text-primary-foreground">
-                        {t("palette.previewBadge")}
-                      </span>
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          <Separator />
-
-          {/* Active Theme Live Preview */}
-          <div className="space-y-3">
-            <p className="text-sm font-medium text-foreground">{t("palette.preview")}</p>
-            <div className="rounded-xl border border-border bg-muted/40 p-4">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <h4 className="text-sm font-semibold text-foreground">
-                      {t("palette.previewCardTitle")}
-                    </h4>
-                    <Badge variant="secondary">{t("palette.previewBadge")}</Badge>
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    {t("palette.previewCardSubtitle")}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Button type="button" size="sm">
-                    {t("palette.previewPrimary")}
-                  </Button>
-                  <Button type="button" size="sm" variant="secondary">
-                    {t("palette.previewSecondary")}
-                  </Button>
-                </div>
-              </div>
-            </div>
           </div>
         </CardContent>
       </Card>

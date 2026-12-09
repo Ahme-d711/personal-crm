@@ -3,7 +3,6 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import arMessages from "../../messages/ar.json";
 import enMessages from "../../messages/en.json";
-import { DEFAULT_PALETTE, PALETTE_METADATA, PALETTES } from "@/config/themes";
 import { DEFAULT_LOCALE, getDirection, isValidLocale, LOCALES } from "@/i18n/config";
 
 function flattenKeys(obj: Record<string, unknown>, prefix = ""): string[] {
@@ -56,24 +55,15 @@ describe("localization completeness and parity", () => {
   });
 });
 
-describe("theme system integrity", () => {
-  it("defines all four palettes in metadata, translations, and themes.css (light & dark)", () => {
-    expect(DEFAULT_PALETTE).toBe("default");
-    expect(PALETTES).toEqual(["default", "ocean", "forest", "violet"]);
-    expect(PALETTE_METADATA.map((item) => item.id)).toEqual([...PALETTES]);
-
+describe("light and dark appearance integrity", () => {
+  it("defines monochrome :root (light) and .dark tokens in themes.css without extra color palettes", () => {
     const themesCssPath = path.resolve(process.cwd(), "src/styles/themes.css");
     const themesCss = fs.readFileSync(themesCssPath, "utf8");
 
-    for (const meta of PALETTE_METADATA) {
-      expect(
-        getValueAtPath(arMessages as Record<string, unknown>, meta.translationKey)
-      ).toBeTruthy();
-      expect(
-        getValueAtPath(enMessages as Record<string, unknown>, meta.translationKey)
-      ).toBeTruthy();
-      expect(themesCss).toContain(`[data-palette="${meta.id}"]`);
-      expect(themesCss).toContain(`.dark[data-palette="${meta.id}"]`);
-    }
+    expect(themesCss).toContain(":root {");
+    expect(themesCss).toContain(".dark {");
+    expect(themesCss).not.toContain('data-palette="ocean"');
+    expect(themesCss).not.toContain('data-palette="forest"');
+    expect(themesCss).not.toContain('data-palette="violet"');
   });
 });

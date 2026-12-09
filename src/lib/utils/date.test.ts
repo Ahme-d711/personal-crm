@@ -6,7 +6,6 @@ import {
   toDateInputValue,
 } from "./date";
 import { getInitials } from "./format";
-import { isValidPalette } from "@/config/themes";
 import { getDirection } from "@/i18n/config";
 
 describe("parseLocalDateInput", () => {
@@ -102,14 +101,6 @@ describe("formatting and config helpers", () => {
     expect(getInitials("Sara Al-Mansour")).toBe("SA");
     expect(getInitials("Omar")).toBe("OM");
     expect(getInitials("  ")).toBe("?");
-  });
-
-  it("validates palette names", () => {
-    expect(isValidPalette("default")).toBe(true);
-    expect(isValidPalette("ocean")).toBe(true);
-    expect(isValidPalette("forest")).toBe(true);
-    expect(isValidPalette("violet")).toBe(true);
-    expect(isValidPalette("sunset")).toBe(false);
   });
 
   it("resolves locale text direction", () => {
