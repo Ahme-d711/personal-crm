@@ -38,23 +38,31 @@ function getEntryMeta(entry: StageHistoryItem) {
   if (entry.toStage === "CLIENT") {
     return {
       icon: CheckCircle2,
+      eventKey: "converted" as const,
+      accent: "bg-status-success",
       style: "border-status-success/35 bg-status-success/15 text-status-success",
     };
   }
   if (entry.toStage === "LOST") {
     return {
       icon: XCircle,
+      eventKey: "lost" as const,
+      accent: "bg-destructive",
       style: "border-destructive/35 bg-destructive/15 text-destructive",
     };
   }
   if (!entry.fromStage) {
     return {
       icon: Sparkles,
+      eventKey: "initial" as const,
+      accent: "bg-status-info",
       style: "border-status-info/35 bg-status-info/15 text-status-info",
     };
   }
   return {
     icon: ArrowRightLeft,
+    eventKey: "moved" as const,
+    accent: "bg-foreground/30",
     style: "border-border bg-muted text-foreground",
   };
 }
@@ -74,26 +82,42 @@ export function StageHistoryTimeline({ history }: StageHistoryTimelineProps) {
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-card divide-y divide-border">
+    <div className="grid gap-3 sm:grid-cols-2">
       {history.map((entry) => {
-        const { icon: Icon, style } = getEntryMeta(entry);
+        const { icon: Icon, eventKey, accent, style } = getEntryMeta(entry);
         return (
           <div
             key={entry.id}
-            className="flex flex-col gap-3 p-4 transition-colors hover:bg-muted/20 sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-all hover:border-foreground/20 hover:shadow-sm"
           >
-            <div className="flex min-w-0 items-start gap-3">
-              <span
-                className={cn(
-                  "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border",
-                  style
-                )}
-              >
-                <Icon className="size-4" />
-              </span>
+            <div className={cn("h-1 w-full", accent)} />
 
-              <div className="min-w-0 space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-1 flex-col justify-between gap-3.5 p-4">
+              <div className="space-y-3">
+                {/* Card Header */}
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span
+                      className={cn(
+                        "flex size-8 shrink-0 items-center justify-center rounded-lg border",
+                        style
+                      )}
+                    >
+                      <Icon className="size-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-foreground">
+                        {t(`historyEvents.${eventKey}`)}
+                      </p>
+                      <p className="text-[11px] text-muted-foreground">
+                        {formatRelativeDate(entry.changedAt, locale)}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Stage Transition + Service */}
+                <div className="flex flex-wrap items-center gap-1.5">
                   {entry.fromStage ? (
                     <>
                       <StageBadge stage={entry.fromStage} />
@@ -102,27 +126,29 @@ export function StageHistoryTimeline({ history }: StageHistoryTimelineProps) {
                   ) : null}
                   <StageBadge stage={entry.toStage} />
                   {entry.service ? (
-                    <Badge variant="secondary" className="gap-1 text-[11px] font-medium">
+                    <Badge
+                      variant="secondary"
+                      className="gap-1 text-[11px] font-medium"
+                    >
                       <Briefcase className="size-3" />
-                      <span>{entry.service.name}</span>
+                      <span className="truncate">{entry.service.name}</span>
                     </Badge>
                   ) : null}
                 </div>
 
+                {/* Optional Note */}
                 {entry.note ? (
-                  <p className="whitespace-pre-wrap text-xs leading-relaxed text-muted-foreground">
+                  <p className="whitespace-pre-wrap rounded-lg border border-border/60 bg-muted/30 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
                     {entry.note}
                   </p>
                 ) : null}
               </div>
-            </div>
 
-            <div className="flex shrink-0 items-center gap-1.5 text-[11px] text-muted-foreground sm:flex-col sm:items-end sm:gap-0.5">
-              <span className="inline-flex items-center gap-1 text-foreground/80">
-                <Clock className="size-3 text-muted-foreground" />
+              {/* Footer Timestamp */}
+              <div className="flex items-center gap-1.5 border-t border-border/60 pt-2.5 text-[11px] text-muted-foreground">
+                <Clock className="size-3 shrink-0" />
                 <span>{formatDateTime(entry.changedAt, locale)}</span>
-              </span>
-              <span>{formatRelativeDate(entry.changedAt, locale)}</span>
+              </div>
             </div>
           </div>
         );

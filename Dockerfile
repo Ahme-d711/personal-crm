@@ -6,7 +6,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 # 1. Install dependencies
 FROM base AS deps
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json prisma.config.ts ./
+COPY prisma ./prisma
 RUN npm ci
 
 # 2. Generate Prisma client and build Next.js standalone bundle

@@ -416,6 +416,12 @@
     "convertedOn": "تحوّل لعميل في {date}",
     "stageHistory": "سجل التحول والمراحل",
     "historyEmpty": "لا يوجد سجل تغييرات للمراحل بعد.",
+    "historyEvents": {
+      "initial": "بداية المسار",
+      "converted": "تحويل لعميل فعلي",
+      "lost": "إغلاق كفرصة لم تكتمل",
+      "moved": "انتقال مرحلة"
+    },
     "stages": {
       "LEAD": "عميل محتمل",
       "CONTACTED": "تم التواصل",

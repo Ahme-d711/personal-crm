@@ -416,6 +416,12 @@
     "convertedOn": "Converted on {date}",
     "stageHistory": "Stage & Conversion History",
     "historyEmpty": "No stage transitions recorded yet.",
+    "historyEvents": {
+      "initial": "Journey started",
+      "converted": "Converted to client",
+      "lost": "Marked as lost",
+      "moved": "Stage updated"
+    },
     "stages": {
       "LEAD": "Lead",
       "CONTACTED": "Contacted",
