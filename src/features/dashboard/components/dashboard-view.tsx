@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/shared/page-header";
 import type { ContactOption } from "@/features/contacts/types/contact.types";
+import type { ServiceOption } from "@/features/services/types/service.types";
 import type { AppLocale } from "@/i18n/config";
 import { formatDate, formatNumber, formatRelativeDate } from "@/lib/utils/date";
 import { getInitials } from "@/lib/utils/format";
@@ -24,9 +25,10 @@ import { DashboardQuickActions } from "./dashboard-quick-actions";
 interface DashboardViewProps {
   data: DashboardData;
   contacts: ContactOption[];
+  services: ServiceOption[];
 }
 
-export async function DashboardView({ data, contacts }: DashboardViewProps) {
+export async function DashboardView({ data, contacts, services }: DashboardViewProps) {
   const locale = (await getLocale()) as AppLocale;
   const t = await getTranslations("dashboard");
   const tActivities = await getTranslations("activities");
@@ -81,7 +83,7 @@ export async function DashboardView({ data, contacts }: DashboardViewProps) {
       <PageHeader
         title={t("title")}
         description={t("subtitle")}
-        actions={<DashboardQuickActions contacts={contacts} />}
+        actions={<DashboardQuickActions contacts={contacts} services={services} />}
       />
 
       {/* Metric Cards */}

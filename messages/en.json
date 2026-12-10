@@ -6,7 +6,9 @@
   },
   "nav": {
     "dashboard": "Dashboard",
+    "pipeline": "Pipeline",
     "contacts": "Contacts",
+    "services": "Services",
     "activities": "Activities",
     "tasks": "Tasks",
     "settings": "Settings",
@@ -50,7 +52,8 @@
     "tryAgain": "Try again",
     "notFoundTitle": "Page not found",
     "notFoundDescription": "We couldn't find the page or record you requested. It may have been moved or the link is invalid.",
-    "backToDashboard": "Back to Dashboard"
+    "backToDashboard": "Back to Dashboard",
+    "exportExcel": "Export Excel"
   },
   "validation": {
     "fullNameRequired": "Full name is required",
@@ -58,7 +61,10 @@
     "fullNameTooLong": "Full name is too long",
     "invalidEmail": "Please enter a valid email address",
     "phoneTooLong": "Phone number is too long",
+    "companyRequired": "Company name is required",
+    "companyTooShort": "Company name must be at least 2 characters",
     "companyTooLong": "Company name is too long",
+    "serviceRequired": "Please select a related service",
     "jobTitleTooLong": "Job title is too long",
     "notesTooLong": "Notes are too long",
     "titleRequired": "Title is required",
@@ -69,7 +75,14 @@
     "invalidDate": "Please enter a valid date",
     "invalidActivityType": "Invalid activity type",
     "invalidTaskStatus": "Invalid task status",
-    "invalidTaskPriority": "Invalid task priority"
+    "invalidTaskPriority": "Invalid task priority",
+    "invalidStage": "Invalid pipeline stage",
+    "serviceNameRequired": "Service name is required",
+    "serviceNameTooShort": "Service name must be at least 2 characters",
+    "serviceNameTooLong": "Service name is too long",
+    "serviceNameDuplicate": "A service with this name already exists",
+    "serviceRequiredForClient": "A service must be selected when converting to a client",
+    "invalidPrice": "Please enter a valid non-negative number"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -120,6 +133,9 @@
       "emailPlaceholder": "name@example.com",
       "company": "Company",
       "companyPlaceholder": "e.g. Noor Ventures",
+      "service": "Service",
+      "selectService": "Select a service",
+      "noServicesHint": "Add a service first on the Services page before adding contacts.",
       "jobTitle": "Job title",
       "jobTitlePlaceholder": "e.g. Product Manager",
       "notes": "Notes",
@@ -127,6 +143,7 @@
     },
     "table": {
       "contact": "Contact",
+      "stage": "Stage",
       "company": "Company",
       "phone": "Phone",
       "email": "Email",
@@ -175,9 +192,20 @@
     "filterByContact": "Filter by contact",
     "allTypes": "All types",
     "allContacts": "All contacts",
+    "dateRanges": {
+      "all": "All time",
+      "day": "Last 24 hours",
+      "week": "Last 7 days",
+      "month": "Last 30 days",
+      "year": "Last year",
+      "custom": "Specific date"
+    },
+    "dateFrom": "From date",
+    "dateTo": "To date",
     "types": {
       "CALL": "Call",
       "MEETING": "Meeting",
+      "VISIT": "Visit",
       "EMAIL": "Email",
       "NOTE": "Note",
       "OTHER": "Other"
@@ -187,9 +215,15 @@
       "selectContact": "Select a contact",
       "type": "Activity type",
       "title": "Title",
-      "titlePlaceholder": "e.g. Follow-up call about proposal",
+      "titlePlaceholder": "e.g. On-site client visit to review scope",
       "description": "Description",
       "descriptionPlaceholder": "Summarize what was discussed or decided...",
+      "outcome": "Outcome",
+      "outcomePlaceholder": "e.g. Client interested, requested detailed proposal",
+      "nextStep": "Next step",
+      "nextStepPlaceholder": "e.g. Send pricing proposal and schedule signing call",
+      "nextStepDate": "Next step date",
+      "createFollowUpTask": "Automatically create a follow-up task for the next step",
       "occurredAt": "Date & time"
     },
     "deleteDialog": {
@@ -334,6 +368,77 @@
     "unauthorized": "Please sign in to continue",
     "validation": {
       "passwordRequired": "Password is required"
+    }
+  },
+  "services": {
+    "title": "Services",
+    "subtitle": "Manage the services you offer and track client conversions per service",
+    "addService": "Add Service",
+    "editService": "Edit Service",
+    "createDescription": "Create a new service to link contacts and track conversions.",
+    "editDescription": "Update service details and save your changes.",
+    "statusActive": "Active",
+    "statusInactive": "Inactive",
+    "clientsSummary": "{clients} active clients of {total} linked",
+    "fields": {
+      "name": "Service name",
+      "namePlaceholder": "e.g. Website Design & Development",
+      "defaultPrice": "Default price",
+      "description": "Description",
+      "descriptionPlaceholder": "Brief overview of what this service includes...",
+      "isActive": "Available for clients"
+    },
+    "deleteDialog": {
+      "title": "Delete service?",
+      "description": "Are you sure you want to delete \"{name}\"? Linked contact enrollments will be removed while keeping contact history.",
+      "confirm": "Yes, delete"
+    },
+    "empty": {
+      "title": "No services yet",
+      "description": "Add your services to track how leads convert into paying clients for each service."
+    },
+    "toast": {
+      "created": "Service created successfully",
+      "updated": "Service updated successfully",
+      "deleted": "Service deleted successfully"
+    }
+  },
+  "pipeline": {
+    "title": "Sales Pipeline",
+    "subtitle": "Track every contact from initial lead to converted client across your services",
+    "allServices": "All services",
+    "emptyColumn": "No contacts in this stage",
+    "moveStage": "Move stage",
+    "changeStage": "Change Stage / Convert",
+    "enrolledServices": "Enrolled Services",
+    "noEnrolledServices": "No services linked to this contact yet.",
+    "noServicesHint": "Add a service first on the Services page before converting to a client.",
+    "convertedOn": "Converted on {date}",
+    "stageHistory": "Stage & Conversion History",
+    "historyEmpty": "No stage transitions recorded yet.",
+    "stages": {
+      "LEAD": "Lead",
+      "CONTACTED": "Contacted",
+      "QUALIFIED": "Qualified",
+      "PROPOSAL": "Proposal",
+      "NEGOTIATION": "Negotiation",
+      "CLIENT": "Client",
+      "LOST": "Lost"
+    },
+    "transitionDialog": {
+      "title": "Update Pipeline Stage",
+      "description": "Move \"{name}\" to a new stage and optionally link a service to log the conversion history."
+    },
+    "fields": {
+      "stage": "New stage",
+      "service": "Related service",
+      "noService": "No specific service",
+      "dealValue": "Deal value",
+      "note": "Transition note",
+      "notePlaceholder": "e.g. Approved proposal and converted to client..."
+    },
+    "toast": {
+      "stageUpdated": "Stage updated and recorded in history"
     }
   }
 }

@@ -50,6 +50,12 @@ export function AppShell({ children }: AppShellProps) {
         parent: { label: tNav("contacts"), href: "/contacts" },
       };
     }
+    if (pathname.startsWith("/pipeline")) {
+      return { title: tNav("pipeline"), parent: null };
+    }
+    if (pathname.startsWith("/services")) {
+      return { title: tNav("services"), parent: null };
+    }
     if (pathname.startsWith("/activities")) {
       return { title: tNav("activities"), parent: null };
     }

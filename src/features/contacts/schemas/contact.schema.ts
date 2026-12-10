@@ -9,6 +9,13 @@ export const contactSchema = z.object({
     .min(1, "validation.fullNameRequired")
     .min(2, "validation.fullNameTooShort")
     .max(120, "validation.fullNameTooLong"),
+  company: z
+    .string()
+    .trim()
+    .min(1, "validation.companyRequired")
+    .min(2, "validation.companyTooShort")
+    .max(120, "validation.companyTooLong"),
+  serviceId: z.string().trim().min(1, "validation.serviceRequired"),
   phone: z
     .string()
     .trim()
@@ -22,12 +29,6 @@ export const contactSchema = z.object({
     .refine((value) => value === "" || EMAIL_REGEX.test(value), {
       message: "validation.invalidEmail",
     })
-    .optional()
-    .default(""),
-  company: z
-    .string()
-    .trim()
-    .max(120, "validation.companyTooLong")
     .optional()
     .default(""),
   jobTitle: z

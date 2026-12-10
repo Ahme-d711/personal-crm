@@ -6,7 +6,9 @@
   },
   "nav": {
     "dashboard": "لوحة التحكم",
+    "pipeline": "مسار المبيعات",
     "contacts": "جهات الاتصال",
+    "services": "الخدمات",
     "activities": "الأنشطة والملاحظات",
     "tasks": "المهام والمتابعات",
     "settings": "الإعدادات",
@@ -50,7 +52,8 @@
     "tryAgain": "إعادة المحاولة",
     "notFoundTitle": "الصفحة غير موجودة",
     "notFoundDescription": "تعذر العثور على الصفحة أو السجل المطلوب. ربما تم نقله أو أن الرابط غير صحيح.",
-    "backToDashboard": "العودة إلى لوحة التحكم"
+    "backToDashboard": "العودة إلى لوحة التحكم",
+    "exportExcel": "تصدير Excel"
   },
   "validation": {
     "fullNameRequired": "الاسم الكامل مطلوب",
@@ -58,7 +61,10 @@
     "fullNameTooLong": "الاسم الكامل طويل جداً",
     "invalidEmail": "يرجى إدخال بريد إلكتروني صحيح",
     "phoneTooLong": "رقم الهاتف طويل جداً",
+    "companyRequired": "اسم الشركة مطلوب",
+    "companyTooShort": "يجب أن يكون اسم الشركة حرفين على الأقل",
     "companyTooLong": "اسم الشركة طويل جداً",
+    "serviceRequired": "يرجى اختيار الخدمة المرتبطة بجهة الاتصال",
     "jobTitleTooLong": "المسمى الوظيفي طويل جداً",
     "notesTooLong": "الملاحظات طويلة جداً",
     "titleRequired": "العنوان مطلوب",
@@ -69,7 +75,14 @@
     "invalidDate": "يرجى إدخال تاريخ صحيح",
     "invalidActivityType": "نوع النشاط غير صالح",
     "invalidTaskStatus": "حالة المهمة غير صالحة",
-    "invalidTaskPriority": "أولوية المهمة غير صالحة"
+    "invalidTaskPriority": "أولوية المهمة غير صالحة",
+    "invalidStage": "مرحلة العميل غير صالحة",
+    "serviceNameRequired": "اسم الخدمة مطلوب",
+    "serviceNameTooShort": "يجب أن يكون اسم الخدمة حرفين على الأقل",
+    "serviceNameTooLong": "اسم الخدمة طويل جداً",
+    "serviceNameDuplicate": "يوجد خدمة بنفس الاسم بالفعل",
+    "serviceRequiredForClient": "يجب اختيار الخدمة التي تحوّل إليها العميل",
+    "invalidPrice": "يرجى إدخال قيمة رقمية صحيحة"
   },
   "dashboard": {
     "title": "لوحة التحكم",
@@ -120,6 +133,9 @@
       "emailPlaceholder": "name@example.com",
       "company": "الشركة",
       "companyPlaceholder": "مثال: شركة نور التقنية",
+      "service": "الخدمة",
+      "selectService": "اختر خدمة",
+      "noServicesHint": "أضف خدمة أولاً من صفحة الخدمات لتتمكن من إضافة جهات اتصال.",
       "jobTitle": "المسمى الوظيفي",
       "jobTitlePlaceholder": "مثال: مدير المنتج",
       "notes": "ملاحظات",
@@ -127,6 +143,7 @@
     },
     "table": {
       "contact": "جهة الاتصال",
+      "stage": "المرحلة",
       "company": "الشركة",
       "phone": "الهاتف",
       "email": "البريد الإلكتروني",
@@ -175,9 +192,20 @@
     "filterByContact": "تصفية حسب جهة الاتصال",
     "allTypes": "جميع الأنواع",
     "allContacts": "جميع جهات الاتصال",
+    "dateRanges": {
+      "all": "كل التواريخ",
+      "day": "آخر يوم (24 ساعة)",
+      "week": "آخر 7 أيام",
+      "month": "آخر شهر",
+      "year": "آخر سنة",
+      "custom": "تاريخ محدد"
+    },
+    "dateFrom": "من تاريخ",
+    "dateTo": "إلى تاريخ",
     "types": {
       "CALL": "مكالمة",
       "MEETING": "اجتماع",
+      "VISIT": "زيارة",
       "EMAIL": "بريد إلكتروني",
       "NOTE": "ملاحظة",
       "OTHER": "أخرى"
@@ -187,9 +215,15 @@
       "selectContact": "اختر جهة اتصال",
       "type": "نوع النشاط",
       "title": "العنوان",
-      "titlePlaceholder": "مثال: مكالمة متابعة حول العرض",
+      "titlePlaceholder": "مثال: زيارة لمقر العميل لمراجعة المتطلبات",
       "description": "التفاصيل",
       "descriptionPlaceholder": "اكتب ملخصاً لما تم مناقشته أو الاتفاق عليه...",
+      "outcome": "نتيجة اللقاء",
+      "outcomePlaceholder": "مثال: العميل مهتم وطلب عرض سعر تفصيلي",
+      "nextStep": "الخطوة القادمة",
+      "nextStepPlaceholder": "مثال: إرسال عرض السعر وتحديد اجتماع توقيع",
+      "nextStepDate": "موعد الخطوة القادمة",
+      "createFollowUpTask": "إنشاء مهمة متابعة تلقائياً للخطوة القادمة",
       "occurredAt": "التاريخ والوقت"
     },
     "deleteDialog": {
@@ -334,6 +368,77 @@
     "unauthorized": "يرجى تسجيل الدخول للمتابعة",
     "validation": {
       "passwordRequired": "كلمة المرور مطلوبة"
+    }
+  },
+  "services": {
+    "title": "الخدمات",
+    "subtitle": "إدارة الخدمات التي تقدمها لعملائك وربطها بمسار التحويل",
+    "addService": "إضافة خدمة",
+    "editService": "تعديل الخدمة",
+    "createDescription": "أضف خدمة جديدة لتتمكن من ربط العملاء بها وتتبع تحويلاتهم.",
+    "editDescription": "قم بتحديث بيانات الخدمة وحفظ التغييرات.",
+    "statusActive": "نشطة",
+    "statusInactive": "متوقفة",
+    "clientsSummary": "{clients} عميل فعلي من أصل {total}",
+    "fields": {
+      "name": "اسم الخدمة",
+      "namePlaceholder": "مثال: تصميم وتطوير موقع إلكتروني",
+      "defaultPrice": "السعر الافتراضي",
+      "description": "الوصف",
+      "descriptionPlaceholder": "وصف مختصر لنطاق الخدمة...",
+      "isActive": "الخدمة متاحة للعملاء"
+    },
+    "deleteDialog": {
+      "title": "حذف الخدمة؟",
+      "description": "هل أنت متأكد من حذف الخدمة \"{name}\"؟ سيتم إزالة ربطها بالعملاء مع الاحتفاظ بسجلهم.",
+      "confirm": "نعم، حذف"
+    },
+    "empty": {
+      "title": "لا توجد خدمات بعد",
+      "description": "أضف خدماتك أولاً لتتمكن من تتبع تحول جهات الاتصال إلى عملاء في كل خدمة."
+    },
+    "toast": {
+      "created": "تمت إضافة الخدمة بنجاح",
+      "updated": "تم تحديث الخدمة بنجاح",
+      "deleted": "تم حذف الخدمة بنجاح"
+    }
+  },
+  "pipeline": {
+    "title": "مسار المبيعات والتحويل",
+    "subtitle": "تتبع رحلة كل جهة اتصال من عميل محتمل حتى التحول لعميل فعلي في خدماتك",
+    "allServices": "جميع الخدمات",
+    "emptyColumn": "لا توجد جهات اتصال في هذه المرحلة",
+    "moveStage": "نقل المرحلة",
+    "changeStage": "تغيير المرحلة / تحويل",
+    "enrolledServices": "الخدمات المرتبطة",
+    "noEnrolledServices": "لم يتم ربط جهة الاتصال بأي خدمة بعد.",
+    "noServicesHint": "أضف خدمة أولاً من صفحة الخدمات لتتمكن من تحويل العميل.",
+    "convertedOn": "تحوّل لعميل في {date}",
+    "stageHistory": "سجل التحول والمراحل",
+    "historyEmpty": "لا يوجد سجل تغييرات للمراحل بعد.",
+    "stages": {
+      "LEAD": "عميل محتمل",
+      "CONTACTED": "تم التواصل",
+      "QUALIFIED": "مؤهل",
+      "PROPOSAL": "عرض سعر",
+      "NEGOTIATION": "تفاوض",
+      "CLIENT": "عميل فعلي",
+      "LOST": "لم يكتمل"
+    },
+    "transitionDialog": {
+      "title": "تحديث مرحلة العميل",
+      "description": "حدّث مرحلة \"{name}\" واربطه بخدمة لتسجيل التحول في السجل الزمني."
+    },
+    "fields": {
+      "stage": "المرحلة الجديدة",
+      "service": "الخدمة المرتبطة",
+      "noService": "بدون خدمة محددة",
+      "dealValue": "قيمة الاتفاق",
+      "note": "ملاحظة حول التحول",
+      "notePlaceholder": "مثال: تمت الموافقة على العرض وتحويله لعميل فعلي..."
+    },
+    "toast": {
+      "stageUpdated": "تم تحديث مرحلة العميل وتسجيلها في السجل بنجاح"
     }
   }
 }

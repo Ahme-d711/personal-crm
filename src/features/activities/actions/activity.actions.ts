@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
+import { parseLocalDateInput } from "@/lib/utils/date";
 import {
   normalizeOptionalText,
   type ActionResult,
@@ -45,19 +46,44 @@ export async function createActivityAction(
       };
     }
 
-    const created = await prisma.activity.create({
-      data: {
-        contactId: parsed.data.contactId,
-        type: parsed.data.type,
-        title: parsed.data.title,
-        description: normalizeOptionalText(parsed.data.description),
-        occurredAt: new Date(parsed.data.occurredAt),
-      },
-      select: { id: true },
+    const nextStep = normalizeOptionalText(parsed.data.nextStep);
+    const nextStepDate = parseLocalDateInput(parsed.data.nextStepDate);
+
+    const created = await prisma.$transaction(async (tx) => {
+      const activity = await tx.activity.create({
+        data: {
+          contactId: parsed.data.contactId,
+          type: parsed.data.type,
+          title: parsed.data.title,
+          description: normalizeOptionalText(parsed.data.description),
+          outcome: normalizeOptionalText(parsed.data.outcome),
+          nextStep,
+          nextStepDate,
+          occurredAt: new Date(parsed.data.occurredAt),
+        },
+        select: { id: true },
+      });
+
+      if (parsed.data.createFollowUpTask && nextStep) {
+        await tx.task.create({
+          data: {
+            contactId: parsed.data.contactId,
+            title: nextStep.slice(0, 160),
+            description: normalizeOptionalText(parsed.data.outcome),
+            status: "TODO",
+            priority: "MEDIUM",
+            dueDate: nextStepDate,
+          },
+        });
+      }
+
+      return activity;
     });
 
     revalidatePath("/");
     revalidatePath("/activities");
+    revalidatePath("/tasks");
+    revalidatePath("/pipeline");
     revalidatePath("/contacts");
     revalidatePath(`/contacts/${parsed.data.contactId}`);
 
@@ -122,6 +148,9 @@ export async function updateActivityAction(
         type: parsed.data.type,
         title: parsed.data.title,
         description: normalizeOptionalText(parsed.data.description),
+        outcome: normalizeOptionalText(parsed.data.outcome),
+        nextStep: normalizeOptionalText(parsed.data.nextStep),
+        nextStepDate: parseLocalDateInput(parsed.data.nextStepDate),
         occurredAt: new Date(parsed.data.occurredAt),
       },
       select: { id: true },
@@ -131,7 +160,7 @@ export async function updateActivityAction(
     revalidatePath("/activities");
     revalidatePath("/contacts");
     revalidatePath(`/contacts/${parsed.data.contactId}`);
-    if (existing && existing.contactId !== parsed.data.contactId) {
+    if (existing.contactId !== parsed.data.contactId) {
       revalidatePath(`/contacts/${existing.contactId}`);
     }
 
@@ -156,6 +185,7 @@ export async function deleteActivityAction(
 
     revalidatePath("/");
     revalidatePath("/activities");
+    revalidatePath("/pipeline");
     revalidatePath("/contacts");
     revalidatePath(`/contacts/${deleted.contactId}`);
 

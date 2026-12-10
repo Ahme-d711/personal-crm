@@ -1,6 +1,14 @@
 import { z } from "zod";
+import { parseLocalDateInput } from "@/lib/utils/date";
 
-export const ACTIVITY_TYPES = ["CALL", "MEETING", "EMAIL", "NOTE", "OTHER"] as const;
+export const ACTIVITY_TYPES = [
+  "CALL",
+  "MEETING",
+  "VISIT",
+  "EMAIL",
+  "NOTE",
+  "OTHER",
+] as const;
 export type ActivityTypeValue = (typeof ACTIVITY_TYPES)[number];
 
 export const activitySchema = z.object({
@@ -20,6 +28,27 @@ export const activitySchema = z.object({
     .max(4000, "validation.descriptionTooLong")
     .optional()
     .default(""),
+  outcome: z
+    .string()
+    .trim()
+    .max(1000, "validation.descriptionTooLong")
+    .optional()
+    .default(""),
+  nextStep: z
+    .string()
+    .trim()
+    .max(500, "validation.descriptionTooLong")
+    .optional()
+    .default(""),
+  nextStepDate: z
+    .string()
+    .trim()
+    .refine((value) => value === "" || parseLocalDateInput(value) !== null, {
+      message: "validation.invalidDate",
+    })
+    .optional()
+    .default(""),
+  createFollowUpTask: z.boolean().optional().default(false),
   occurredAt: z
     .string()
     .trim()

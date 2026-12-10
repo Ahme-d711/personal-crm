@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -26,7 +27,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type { ContactOption } from "@/features/contacts/types/contact.types";
-import { toDateTimeLocalValue } from "@/lib/utils/date";
+import { toDateInputValue, toDateTimeLocalValue } from "@/lib/utils/date";
 import {
   createActivityAction,
   updateActivityAction,
@@ -44,6 +45,9 @@ export interface EditableActivity {
   type: ActivityTypeValue;
   title: string;
   description: string | null;
+  outcome?: string | null;
+  nextStep?: string | null;
+  nextStepDate?: string | null;
   occurredAt: string;
   contact?: {
     id: string;
@@ -71,6 +75,10 @@ function getDefaultValues(
     type: activity?.type ?? "NOTE",
     title: activity?.title ?? "",
     description: activity?.description ?? "",
+    outcome: activity?.outcome ?? "",
+    nextStep: activity?.nextStep ?? "",
+    nextStepDate: toDateInputValue(activity?.nextStepDate),
+    createFollowUpTask: false,
     occurredAt: toDateTimeLocalValue(activity?.occurredAt ?? new Date()),
   };
 }
@@ -149,7 +157,7 @@ export function ActivityFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !isSubmitting && onOpenChange(next)}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader className="text-start">
           <DialogTitle>{isEdit ? t("editActivity") : t("logActivity")}</DialogTitle>
           <DialogDescription>
@@ -292,14 +300,78 @@ export function ActivityFormDialog({
             </Label>
             <Textarea
               id="activity-description"
-              rows={3}
+              rows={2}
               placeholder={t("fields.descriptionPlaceholder")}
               aria-invalid={Boolean(errors.description)}
               disabled={isSubmitting}
               {...register("description")}
             />
-            {errors.description?.message ? (
-              <p className="text-xs text-destructive">{tRoot(errors.description.message)}</p>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="activity-outcome">
+              {t("fields.outcome")}{" "}
+              <span className="text-xs font-normal text-muted-foreground">
+                ({tCommon("optional")})
+              </span>
+            </Label>
+            <Input
+              id="activity-outcome"
+              placeholder={t("fields.outcomePlaceholder")}
+              disabled={isSubmitting}
+              {...register("outcome")}
+            />
+          </div>
+
+          <div className="space-y-3 rounded-lg border border-border bg-muted/30 p-3">
+            <div className="grid items-end gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="activity-nextStep">
+                  {t("fields.nextStep")}{" "}
+                  <span className="text-xs font-normal text-muted-foreground">
+                    ({tCommon("optional")})
+                  </span>
+                </Label>
+                <Input
+                  id="activity-nextStep"
+                  placeholder={t("fields.nextStepPlaceholder")}
+                  disabled={isSubmitting}
+                  {...register("nextStep")}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="activity-nextStepDate">
+                  {t("fields.nextStepDate")}{" "}
+                  <span className="text-xs font-normal text-muted-foreground">
+                    ({tCommon("optional")})
+                  </span>
+                </Label>
+                <Input
+                  id="activity-nextStepDate"
+                  type="date"
+                  dir="ltr"
+                  disabled={isSubmitting}
+                  {...register("nextStepDate")}
+                />
+              </div>
+            </div>
+
+            {!isEdit ? (
+              <Controller
+                control={control}
+                name="createFollowUpTask"
+                render={({ field }) => (
+                  <label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+                    <Checkbox
+                      checked={Boolean(field.value)}
+                      disabled={isSubmitting}
+                      onCheckedChange={(checked) => field.onChange(Boolean(checked))}
+                    />
+                    <span>{t("fields.createFollowUpTask")}</span>
+                  </label>
+                )}
+              />
             ) : null}
           </div>
 

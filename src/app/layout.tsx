@@ -52,9 +52,10 @@ export default async function RootLayout({
       lang={locale}
       dir={direction}
       suppressHydrationWarning
-      className={`${fontVarClass} h-full antialiased`}
     >
-      <body className="min-h-full bg-background font-sans text-foreground">
+      <body
+        className={`${fontVarClass} min-h-screen bg-background font-sans text-foreground antialiased`}
+      >
         <NextIntlClientProvider locale={locale} messages={messages}>
           <AppProviders direction={direction}>
             <AppShell>{children}</AppShell>

@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import {
   Archive,
   ArchiveRestore,
+  Download,
   Eye,
   MoreHorizontal,
   Pencil,
@@ -58,11 +59,14 @@ import {
 import type { ContactListItem, PaginatedContacts } from "../types/contact.types";
 import { ContactFormDialog } from "./contact-form-dialog";
 import { ContactQuickViewSheet } from "./contact-quick-view-sheet";
+import { StageBadge } from "@/features/pipeline/components/stage-badge";
+import type { ServiceOption } from "@/features/services/types/service.types";
 
 const ALL_COMPANIES_VALUE = "__all__";
 
 interface ContactsViewProps {
   data: PaginatedContacts;
+  services: ServiceOption[];
   initialStatus: "active" | "archived";
   initialSearch: string;
   initialCompany: string;
@@ -70,6 +74,7 @@ interface ContactsViewProps {
 
 export function ContactsView({
   data,
+  services,
   initialStatus,
   initialSearch,
   initialCompany,
@@ -152,10 +157,21 @@ export function ContactsView({
         title={t("title")}
         description={t("subtitle")}
         actions={
-          <Button onClick={() => setCreateOpen(true)} className="gap-1.5">
-            <Plus className="size-4" />
-            <span>{t("addContact")}</span>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              render={<a href="/api/export/excel" download />}
+              variant="outline"
+              size="sm"
+              className="gap-1.5"
+            >
+              <Download className="size-4" />
+              <span>{tCommon("exportExcel")}</span>
+            </Button>
+            <Button onClick={() => setCreateOpen(true)} className="gap-1.5">
+              <Plus className="size-4" />
+              <span>{t("addContact")}</span>
+            </Button>
+          </div>
         }
       />
 
@@ -281,6 +297,7 @@ export function ContactsView({
                 <TableHeader>
                   <TableRow>
                     <TableHead className="text-start">{t("table.contact")}</TableHead>
+                    <TableHead className="text-start">{t("table.stage")}</TableHead>
                     <TableHead className="text-start">{t("table.company")}</TableHead>
                     <TableHead className="text-start">{t("table.phone")}</TableHead>
                     <TableHead className="text-start">{t("table.email")}</TableHead>
@@ -314,6 +331,9 @@ export function ContactsView({
                               ) : null}
                             </div>
                           </div>
+                        </TableCell>
+                        <TableCell>
+                          <StageBadge stage={contact.stage} />
                         </TableCell>
                         <TableCell className="text-muted-foreground">
                           {contact.company || "—"}
@@ -439,12 +459,14 @@ export function ContactsView({
       <ContactFormDialog
         open={createOpen}
         onOpenChange={setCreateOpen}
+        services={services}
         onSuccess={() => router.refresh()}
       />
 
       <ContactFormDialog
         open={Boolean(editingContact)}
         onOpenChange={(open) => !open && setEditingContact(null)}
+        services={services}
         contact={editingContact}
         onSuccess={() => router.refresh()}
       />

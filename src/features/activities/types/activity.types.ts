@@ -6,6 +6,9 @@ export interface ActivityItem {
   type: ActivityType;
   title: string;
   description: string | null;
+  outcome: string | null;
+  nextStep: string | null;
+  nextStepDate: string | null;
   occurredAt: string;
   createdAt: string;
   contact: {
@@ -16,7 +19,21 @@ export interface ActivityItem {
   };
 }
 
+export const ACTIVITY_DATE_RANGES = [
+  "all",
+  "day",
+  "week",
+  "month",
+  "year",
+  "custom",
+] as const;
+
+export type ActivityDateRange = (typeof ACTIVITY_DATE_RANGES)[number];
+
 export interface ActivitiesFilterParams {
   type?: ActivityType | "ALL";
   contactId?: string;
+  range?: ActivityDateRange;
+  from?: string;
+  to?: string;
 }

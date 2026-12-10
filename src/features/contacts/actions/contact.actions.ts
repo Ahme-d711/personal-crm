@@ -26,25 +26,63 @@ export async function createContactAction(
     }
     return {
       ok: false,
-      error: "validation.fullNameRequired",
+      error: parsed.error.issues[0]?.message ?? "validation.fullNameRequired",
       fieldErrors,
     };
   }
 
   try {
-    const created = await prisma.contact.create({
-      data: {
-        fullName: parsed.data.fullName,
-        phone: normalizeOptionalText(parsed.data.phone),
-        email: normalizeOptionalText(parsed.data.email),
-        company: normalizeOptionalText(parsed.data.company),
-        jobTitle: normalizeOptionalText(parsed.data.jobTitle),
-        notes: normalizeOptionalText(parsed.data.notes),
-      },
-      select: { id: true },
+    const service = await prisma.service.findUnique({
+      where: { id: parsed.data.serviceId },
+      select: { id: true, defaultPrice: true },
+    });
+
+    if (!service) {
+      return {
+        ok: false,
+        error: "validation.serviceRequired",
+        fieldErrors: { serviceId: "validation.serviceRequired" },
+      };
+    }
+
+    const created = await prisma.$transaction(async (tx) => {
+      const contact = await tx.contact.create({
+        data: {
+          fullName: parsed.data.fullName,
+          company: parsed.data.company,
+          phone: normalizeOptionalText(parsed.data.phone),
+          email: normalizeOptionalText(parsed.data.email),
+          jobTitle: normalizeOptionalText(parsed.data.jobTitle),
+          notes: normalizeOptionalText(parsed.data.notes),
+          stage: "LEAD",
+        },
+        select: { id: true },
+      });
+
+      await tx.contactService.create({
+        data: {
+          contactId: contact.id,
+          serviceId: service.id,
+          stage: "LEAD",
+          value: service.defaultPrice,
+        },
+      });
+
+      await tx.contactStageHistory.create({
+        data: {
+          contactId: contact.id,
+          serviceId: service.id,
+          fromStage: null,
+          toStage: "LEAD",
+        },
+      });
+
+      return contact;
     });
 
     revalidatePath("/");
+    revalidatePath("/pipeline");
+    revalidatePath("/services");
     revalidatePath("/contacts");
     revalidatePath("/activities");
     revalidatePath("/tasks");
@@ -74,26 +112,69 @@ export async function updateContactAction(
     }
     return {
       ok: false,
-      error: "validation.fullNameRequired",
+      error: parsed.error.issues[0]?.message ?? "validation.fullNameRequired",
       fieldErrors,
     };
   }
 
   try {
-    const updated = await prisma.contact.update({
-      where: { id },
-      data: {
-        fullName: parsed.data.fullName,
-        phone: normalizeOptionalText(parsed.data.phone),
-        email: normalizeOptionalText(parsed.data.email),
-        company: normalizeOptionalText(parsed.data.company),
-        jobTitle: normalizeOptionalText(parsed.data.jobTitle),
-        notes: normalizeOptionalText(parsed.data.notes),
-      },
-      select: { id: true },
+    const [existing, service] = await Promise.all([
+      prisma.contact.findUnique({ where: { id }, select: { id: true, stage: true } }),
+      prisma.service.findUnique({
+        where: { id: parsed.data.serviceId },
+        select: { id: true, defaultPrice: true },
+      }),
+    ]);
+
+    if (!existing) {
+      return { ok: false, error: "common.errorUnexpected" };
+    }
+
+    if (!service) {
+      return {
+        ok: false,
+        error: "validation.serviceRequired",
+        fieldErrors: { serviceId: "validation.serviceRequired" },
+      };
+    }
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const contact = await tx.contact.update({
+        where: { id },
+        data: {
+          fullName: parsed.data.fullName,
+          company: parsed.data.company,
+          phone: normalizeOptionalText(parsed.data.phone),
+          email: normalizeOptionalText(parsed.data.email),
+          jobTitle: normalizeOptionalText(parsed.data.jobTitle),
+          notes: normalizeOptionalText(parsed.data.notes),
+        },
+        select: { id: true },
+      });
+
+      await tx.contactService.upsert({
+        where: {
+          contactId_serviceId: {
+            contactId: id,
+            serviceId: service.id,
+          },
+        },
+        create: {
+          contactId: id,
+          serviceId: service.id,
+          stage: existing.stage,
+          value: service.defaultPrice,
+          convertedAt: existing.stage === "CLIENT" ? new Date() : null,
+        },
+        update: {},
+      });
+
+      return contact;
     });
 
     revalidatePath("/");
+    revalidatePath("/pipeline");
+    revalidatePath("/services");
     revalidatePath("/contacts");
     revalidatePath(`/contacts/${id}`);
     revalidatePath("/activities");
@@ -119,6 +200,7 @@ export async function archiveContactAction(
     });
 
     revalidatePath("/");
+    revalidatePath("/pipeline");
     revalidatePath("/contacts");
     revalidatePath(`/contacts/${id}`);
 
@@ -142,6 +224,7 @@ export async function restoreContactAction(
     });
 
     revalidatePath("/");
+    revalidatePath("/pipeline");
     revalidatePath("/contacts");
     revalidatePath(`/contacts/${id}`);
 

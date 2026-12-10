@@ -19,6 +19,18 @@ function getConnectionString(): string {
       "DATABASE_URL is set to a legacy SQLite file path. Update DATABASE_URL to your PostgreSQL connection string."
     );
   }
+  try {
+    const parsed = new URL(url);
+    if (
+      parsed.searchParams.get("sslmode") === "require" &&
+      !parsed.searchParams.has("uselibpqcompat")
+    ) {
+      parsed.searchParams.set("sslmode", "verify-full");
+      return parsed.toString();
+    }
+  } catch {
+    // Keep original URL if non-standard format
+  }
   return url;
 }
 

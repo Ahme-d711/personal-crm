@@ -53,6 +53,13 @@ export async function getContacts(
   const rows = await prisma.contact.findMany({
     where,
     include: {
+      services: {
+        include: {
+          service: { select: { id: true, name: true } },
+        },
+        orderBy: { createdAt: "asc" },
+        take: 1,
+      },
       _count: {
         select: {
           activities: true,
@@ -78,6 +85,9 @@ export async function getContacts(
       company: row.company,
       jobTitle: row.jobTitle,
       notes: row.notes,
+      stage: row.stage,
+      primaryServiceId: row.services[0]?.serviceId ?? null,
+      primaryServiceName: row.services[0]?.service.name ?? null,
       archivedAt: row.archivedAt ? row.archivedAt.toISOString() : null,
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
@@ -95,6 +105,18 @@ export async function getContactById(id: string): Promise<ContactDetail | null> 
   const contact = await prisma.contact.findUnique({
     where: { id },
     include: {
+      services: {
+        include: {
+          service: { select: { id: true, name: true } },
+        },
+        orderBy: { updatedAt: "desc" },
+      },
+      stageHistory: {
+        include: {
+          service: { select: { id: true, name: true } },
+        },
+        orderBy: { changedAt: "desc" },
+      },
       activities: {
         orderBy: [{ occurredAt: "desc" }, { createdAt: "desc" }],
         include: {
@@ -124,15 +146,37 @@ export async function getContactById(id: string): Promise<ContactDetail | null> 
     company: contact.company,
     jobTitle: contact.jobTitle,
     notes: contact.notes,
+    stage: contact.stage,
     archivedAt: contact.archivedAt ? contact.archivedAt.toISOString() : null,
     createdAt: contact.createdAt.toISOString(),
     updatedAt: contact.updatedAt.toISOString(),
+    services: contact.services.map((cs) => ({
+      id: cs.id,
+      serviceId: cs.serviceId,
+      serviceName: cs.service.name,
+      stage: cs.stage,
+      value: cs.value,
+      notes: cs.notes,
+      startedAt: cs.startedAt.toISOString(),
+      convertedAt: cs.convertedAt ? cs.convertedAt.toISOString() : null,
+    })),
+    stageHistory: contact.stageHistory.map((entry) => ({
+      id: entry.id,
+      fromStage: entry.fromStage,
+      toStage: entry.toStage,
+      note: entry.note,
+      changedAt: entry.changedAt.toISOString(),
+      service: entry.service,
+    })),
     activities: contact.activities.map((activity) => ({
       id: activity.id,
       contactId: activity.contactId,
       type: activity.type,
       title: activity.title,
       description: activity.description,
+      outcome: activity.outcome,
+      nextStep: activity.nextStep,
+      nextStepDate: activity.nextStepDate ? activity.nextStepDate.toISOString() : null,
       occurredAt: activity.occurredAt.toISOString(),
       createdAt: activity.createdAt.toISOString(),
       contact: activity.contact,

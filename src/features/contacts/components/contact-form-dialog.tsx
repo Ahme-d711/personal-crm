@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import Link from "next/link";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
@@ -17,7 +18,15 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import type { ServiceOption } from "@/features/services/types/service.types";
 import {
   createContactAction,
   updateContactAction,
@@ -35,21 +44,27 @@ export interface EditableContact {
   company: string | null;
   jobTitle: string | null;
   notes: string | null;
+  primaryServiceId?: string | null;
 }
 
 interface ContactFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  services: ServiceOption[];
   contact?: EditableContact | null;
   onSuccess?: (id: string) => void;
 }
 
-function getDefaultValues(contact?: EditableContact | null): ContactFormValues {
+function getDefaultValues(
+  contact?: EditableContact | null,
+  services: ServiceOption[] = []
+): ContactFormValues {
   return {
     fullName: contact?.fullName ?? "",
+    company: contact?.company ?? "",
+    serviceId: contact?.primaryServiceId ?? (services.length === 1 ? services[0].id : ""),
     phone: contact?.phone ?? "",
     email: contact?.email ?? "",
-    company: contact?.company ?? "",
     jobTitle: contact?.jobTitle ?? "",
     notes: contact?.notes ?? "",
   };
@@ -58,6 +73,7 @@ function getDefaultValues(contact?: EditableContact | null): ContactFormValues {
 export function ContactFormDialog({
   open,
   onOpenChange,
+  services,
   contact,
   onSuccess,
 }: ContactFormDialogProps) {
@@ -68,10 +84,11 @@ export function ContactFormDialog({
 
   const form = useForm<ContactFormValues>({
     resolver: zodResolver(contactSchema),
-    defaultValues: getDefaultValues(contact),
+    defaultValues: getDefaultValues(contact, services),
   });
 
   const {
+    control,
     register,
     handleSubmit,
     reset,
@@ -81,9 +98,9 @@ export function ContactFormDialog({
 
   React.useEffect(() => {
     if (open) {
-      reset(getDefaultValues(contact));
+      reset(getDefaultValues(contact, services));
     }
-  }, [open, contact, reset]);
+  }, [open, contact, services, reset]);
 
   async function onSubmit(values: ContactFormValues) {
     const result =
@@ -111,7 +128,7 @@ export function ContactFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !isSubmitting && onOpenChange(next)}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader className="text-start">
           <DialogTitle>{isEdit ? t("editContact") : t("addContact")}</DialogTitle>
           <DialogDescription>
@@ -137,6 +154,83 @@ export function ContactFormDialog({
             {errors.fullName?.message ? (
               <p className="text-xs text-destructive">{tRoot(errors.fullName.message)}</p>
             ) : null}
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="contact-company">
+                {t("fields.company")}{" "}
+                <span className="text-destructive" aria-hidden="true">
+                  *
+                </span>
+              </Label>
+              <Input
+                id="contact-company"
+                placeholder={t("fields.companyPlaceholder")}
+                aria-invalid={Boolean(errors.company)}
+                disabled={isSubmitting}
+                {...register("company")}
+              />
+              {errors.company?.message ? (
+                <p className="text-xs text-destructive">{tRoot(errors.company.message)}</p>
+              ) : null}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="contact-service">
+                {t("fields.service")}{" "}
+                <span className="text-destructive" aria-hidden="true">
+                  *
+                </span>
+              </Label>
+              <Controller
+                control={control}
+                name="serviceId"
+                render={({ field }) => {
+                  const selected = services.find((s) => s.id === field.value);
+                  return (
+                    <Select
+                      value={field.value || ""}
+                      onValueChange={(value) => field.onChange(value ?? "")}
+                      disabled={isSubmitting || services.length === 0}
+                    >
+                      <SelectTrigger
+                        id="contact-service"
+                        className="w-full"
+                        aria-invalid={Boolean(errors.serviceId)}
+                      >
+                        <SelectValue>
+                          {selected ? selected.name : t("fields.selectService")}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {services.map((service) => (
+                          <SelectItem key={service.id} value={service.id}>
+                            {service.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  );
+                }}
+              />
+              {errors.serviceId?.message ? (
+                <p className="text-xs text-destructive">
+                  {tRoot(errors.serviceId.message)}
+                </p>
+              ) : null}
+              {services.length === 0 ? (
+                <p className="text-xs text-muted-foreground">
+                  <Link
+                    href="/services"
+                    onClick={() => onOpenChange(false)}
+                    className="underline hover:text-foreground"
+                  >
+                    {t("fields.noServicesHint")}
+                  </Link>
+                </p>
+              ) : null}
+            </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -182,44 +276,23 @@ export function ContactFormDialog({
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="contact-company">
-                {t("fields.company")}{" "}
-                <span className="text-xs font-normal text-muted-foreground">
-                  ({tCommon("optional")})
-                </span>
-              </Label>
-              <Input
-                id="contact-company"
-                placeholder={t("fields.companyPlaceholder")}
-                aria-invalid={Boolean(errors.company)}
-                disabled={isSubmitting}
-                {...register("company")}
-              />
-              {errors.company?.message ? (
-                <p className="text-xs text-destructive">{tRoot(errors.company.message)}</p>
-              ) : null}
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="contact-jobTitle">
-                {t("fields.jobTitle")}{" "}
-                <span className="text-xs font-normal text-muted-foreground">
-                  ({tCommon("optional")})
-                </span>
-              </Label>
-              <Input
-                id="contact-jobTitle"
-                placeholder={t("fields.jobTitlePlaceholder")}
-                aria-invalid={Boolean(errors.jobTitle)}
-                disabled={isSubmitting}
-                {...register("jobTitle")}
-              />
-              {errors.jobTitle?.message ? (
-                <p className="text-xs text-destructive">{tRoot(errors.jobTitle.message)}</p>
-              ) : null}
-            </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="contact-jobTitle">
+              {t("fields.jobTitle")}{" "}
+              <span className="text-xs font-normal text-muted-foreground">
+                ({tCommon("optional")})
+              </span>
+            </Label>
+            <Input
+              id="contact-jobTitle"
+              placeholder={t("fields.jobTitlePlaceholder")}
+              aria-invalid={Boolean(errors.jobTitle)}
+              disabled={isSubmitting}
+              {...register("jobTitle")}
+            />
+            {errors.jobTitle?.message ? (
+              <p className="text-xs text-destructive">{tRoot(errors.jobTitle.message)}</p>
+            ) : null}
           </div>
 
           <div className="space-y-1.5">
@@ -251,7 +324,7 @@ export function ContactFormDialog({
             >
               {tCommon("cancel")}
             </Button>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button type="submit" disabled={isSubmitting || services.length === 0}>
               {isSubmitting ? <Loader2 className="size-4 animate-spin" /> : null}
               {isSubmitting ? tCommon("saving") : tCommon("save")}
             </Button>

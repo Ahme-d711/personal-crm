@@ -2,8 +2,8 @@
 
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
-import { CheckSquare, Plus, X } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { AlertCircle, CheckCircle2, CheckSquare, Clock, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -16,6 +16,9 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import type { ContactOption } from "@/features/contacts/types/contact.types";
+import type { AppLocale } from "@/i18n/config";
+import { formatNumber, isTaskOverdue } from "@/lib/utils/date";
+import { cn } from "@/lib/utils";
 import {
   TASK_PRIORITIES,
   TASK_STATUSES,
@@ -58,6 +61,7 @@ export function TasksView({
 }: TasksViewProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const locale = useLocale() as AppLocale;
   const t = useTranslations("tasks");
   const tCommon = useTranslations("common");
 
@@ -86,6 +90,24 @@ export function TasksView({
     initialPriority !== "ALL" ||
     initialDue !== "all";
 
+  const stats = React.useMemo(() => {
+    let completed = 0;
+    let overdue = 0;
+    let pending = 0;
+    for (const task of tasks) {
+      if (task.status === "COMPLETED") {
+        completed += 1;
+      } else {
+        pending += 1;
+        if (isTaskOverdue({ status: task.status, dueDate: task.dueDate })) {
+          overdue += 1;
+        }
+      }
+    }
+    const pct = tasks.length > 0 ? Math.round((completed / tasks.length) * 100) : 0;
+    return { total: tasks.length, pending, overdue, completed, pct };
+  }, [tasks]);
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -99,8 +121,73 @@ export function TasksView({
         }
       />
 
-      {/* View Tabs & Filters */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      {/* Compact Task Summary Strip */}
+      <div className="grid gap-3 sm:grid-cols-3">
+        <div className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3">
+          <div className="space-y-0.5">
+            <p className="text-xs text-muted-foreground">{t("statuses.TODO")}</p>
+            <p className="text-xl font-semibold text-foreground">
+              {formatNumber(stats.pending, locale)}
+            </p>
+          </div>
+          <span className="flex size-9 items-center justify-center rounded-lg bg-muted text-foreground">
+            <Clock className="size-4" />
+          </span>
+        </div>
+
+        <div
+          className={cn(
+            "flex items-center justify-between rounded-xl border px-4 py-3",
+            stats.overdue > 0
+              ? "border-destructive/40 bg-destructive/[0.04]"
+              : "border-border bg-card"
+          )}
+        >
+          <div className="space-y-0.5">
+            <p className="text-xs text-muted-foreground">{t("views.overdue")}</p>
+            <p
+              className={cn(
+                "text-xl font-semibold",
+                stats.overdue > 0 ? "text-destructive" : "text-foreground"
+              )}
+            >
+              {formatNumber(stats.overdue, locale)}
+            </p>
+          </div>
+          <span
+            className={cn(
+              "flex size-9 items-center justify-center rounded-lg",
+              stats.overdue > 0
+                ? "bg-destructive/15 text-destructive"
+                : "bg-muted text-muted-foreground"
+            )}
+          >
+            <AlertCircle className="size-4" />
+          </span>
+        </div>
+
+        <div className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3">
+          <div className="space-y-0.5">
+            <p className="text-xs text-muted-foreground">{t("views.completed")}</p>
+            <div className="flex items-baseline gap-2">
+              <p className="text-xl font-semibold text-foreground">
+                {formatNumber(stats.completed, locale)}
+              </p>
+              {stats.total > 0 ? (
+                <span className="text-xs text-muted-foreground">
+                  ({formatNumber(stats.pct, locale)}%)
+                </span>
+              ) : null}
+            </div>
+          </div>
+          <span className="flex size-9 items-center justify-center rounded-lg bg-status-success/15 text-status-success">
+            <CheckCircle2 className="size-4" />
+          </span>
+        </div>
+      </div>
+
+      {/* View Tabs & Filters Bar */}
+      <div className="flex flex-col gap-3 rounded-xl border border-border bg-card/60 p-3 lg:flex-row lg:items-center lg:justify-between">
         <Tabs
           value={initialView}
           onValueChange={(value) =>
@@ -127,7 +214,7 @@ export function TasksView({
                 updateQuery({ status: value && value !== ALL_VALUE ? value : null })
               }
             >
-              <SelectTrigger className="w-full sm:w-40">
+              <SelectTrigger className="w-full sm:w-36">
                 <SelectValue>
                   {initialStatus === "ALL"
                     ? t("allStatuses")
@@ -151,7 +238,7 @@ export function TasksView({
               updateQuery({ priority: value && value !== ALL_VALUE ? value : null })
             }
           >
-            <SelectTrigger className="w-full sm:w-40">
+            <SelectTrigger className="w-full sm:w-36">
               <SelectValue>
                 {initialPriority === "ALL"
                   ? t("allPriorities")
@@ -175,7 +262,7 @@ export function TasksView({
                 updateQuery({ due: value && value !== "all" ? value : null })
               }
             >
-              <SelectTrigger className="w-full sm:w-44">
+              <SelectTrigger className="w-full sm:w-40">
                 <SelectValue>{t(`dueFilters.${initialDue}`)}</SelectValue>
               </SelectTrigger>
               <SelectContent>
@@ -193,7 +280,7 @@ export function TasksView({
               type="button"
               variant="ghost"
               size="sm"
-              className="gap-1.5"
+              className="gap-1"
               onClick={() =>
                 updateQuery({ view: null, status: null, priority: null, due: null })
               }

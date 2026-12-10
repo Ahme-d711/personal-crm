@@ -10,6 +10,7 @@ datasource db {
 enum ActivityType {
   CALL
   MEETING
+  VISIT
   EMAIL
   NOTE
   OTHER
@@ -27,6 +28,16 @@ enum TaskPriority {
   HIGH
 }
 
+enum ContactStage {
+  LEAD
+  CONTACTED
+  QUALIFIED
+  PROPOSAL
+  NEGOTIATION
+  CLIENT
+  LOST
+}
+
 model User {
   id           String   @id @default(cuid())
   email        String   @unique
@@ -36,38 +47,95 @@ model User {
   updatedAt    DateTime @updatedAt
 }
 
+model Service {
+  id           String   @id @default(cuid())
+  name         String   @unique
+  description  String?
+  defaultPrice Float?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  contactServices ContactService[]
+  stageHistory    ContactStageHistory[]
+
+  @@index([isActive])
+}
+
 model Contact {
-  id         String    @id @default(cuid())
+  id         String       @id @default(cuid())
   fullName   String
   phone      String?
   email      String?
   company    String?
   jobTitle   String?
   notes      String?
+  stage      ContactStage @default(LEAD)
   archivedAt DateTime?
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
 
-  activities Activity[]
-  tasks      Task[]
+  activities   Activity[]
+  tasks        Task[]
+  services     ContactService[]
+  stageHistory ContactStageHistory[]
 
   @@index([archivedAt])
+  @@index([stage])
   @@index([fullName])
   @@index([company])
   @@index([email])
   @@index([createdAt])
 }
 
-model Activity {
+model ContactService {
   id          String       @id @default(cuid())
   contactId   String
   contact     Contact      @relation(fields: [contactId], references: [id], onDelete: Cascade)
-  type        ActivityType @default(NOTE)
-  title       String
-  description String?
-  occurredAt  DateTime     @default(now())
+  serviceId   String
+  service     Service      @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  stage       ContactStage @default(LEAD)
+  value       Float?
+  notes       String?
+  startedAt   DateTime     @default(now())
+  convertedAt DateTime?
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
+
+  @@unique([contactId, serviceId])
+  @@index([contactId])
+  @@index([serviceId])
+  @@index([stage])
+}
+
+model ContactStageHistory {
+  id        String        @id @default(cuid())
+  contactId String
+  contact   Contact       @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  serviceId String?
+  service   Service?      @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  fromStage ContactStage?
+  toStage   ContactStage
+  note      String?
+  changedAt DateTime      @default(now())
+
+  @@index([contactId, changedAt])
+  @@index([serviceId])
+}
+
+model Activity {
+  id           String       @id @default(cuid())
+  contactId    String
+  contact      Contact      @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  type         ActivityType @default(NOTE)
+  title        String
+  description  String?
+  outcome      String?
+  nextStep     String?
+  nextStepDate DateTime?
+  occurredAt   DateTime     @default(now())
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
 
   @@index([contactId, occurredAt])
   @@index([type])
